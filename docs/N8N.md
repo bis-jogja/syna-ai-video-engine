@@ -1,82 +1,70 @@
-# n8n for SYNA AI Studio
+# Termux local n8n trial (Android)
 
-n8n is the workflow-orchestration service for scheduled jobs, webhooks, approvals, and integrations. It runs as a separate Docker service; it is not installed into the Node.js video-engine container.
+This is a **one-production trial setup**, not a 24/7 production server. It runs n8n locally on the Android phone. Keep Termux open while testing.
 
-## Local self-host setup
+## Important compatibility note
 
-Requirements: Docker Engine and the Docker Compose plugin.
+The official n8n npm distribution is the 2.x line. n8n 3.x is no longer published to npm and requires a Docker-based installation. Termux on Android is not an officially supported n8n production platform. This procedure is an experimental local test only; it may fail if an upstream native dependency does not support Android/ARM64.
 
-1. Copy the example environment file:
+## Install on the phone
 
-   ```bash
-   cp .env.example .env
-   ```
-
-2. Generate a private encryption key:
+1. Install Termux from its official F-Droid or GitHub release source. Avoid the outdated Play Store build.
+2. Open Termux and run:
 
    ```bash
-   openssl rand -hex 32
+   pkg update -y && pkg upgrade -y
+   pkg install -y nodejs-lts python make clang git
+   node -v
+   npm -v
    ```
 
-   Put the generated value in `.env` as `N8N_ENCRYPTION_KEY`. Keep it secret and back it up securely. Losing it can make stored credentials unusable.
-
-3. Start n8n:
+3. Check that Node.js is in the supported range 20.19 through 24.x. If it is outside that range, stop rather than forcing the install.
+4. Install the last npm-supported major line:
 
    ```bash
-   docker compose up -d n8n
+   npm install -g n8n@2
    ```
 
-4. Open `http://localhost:5678` on the Docker host and create the owner account.
-
-5. Check logs and stop the service:
+5. Start n8n locally:
 
    ```bash
-   docker compose logs -f n8n
-   docker compose down
+   termux-wake-lock
+   mkdir -p "$HOME/.n8n"
+   n8n start
    ```
 
-The named Docker volume `n8n_data` persists workflows, settings, and credentials across container restarts. Do not run `docker compose down -v` unless you intend to delete that data.
+6. On the same phone, open this address in the browser:
 
-## Remote/cloud deployment
+   ```text
+   http://127.0.0.1:5678
+   ```
 
-The compose file binds port 5678 to 127.0.0.1, so it is not directly exposed to the public internet. For remote access, place an HTTPS reverse proxy on the same host and set `N8N_HOST`, `N8N_PROTOCOL=https`, and `WEBHOOK_URL=https://your-domain/` in the private `.env` file. Configure the proxy's forwarded headers and websocket support according to n8n's deployment documentation. Do not expose the editor over plain public HTTP.
+7. Create the local owner account. Keep the phone unlocked or allow Termux to run unrestricted in Android battery settings during the trial. Do not expose port 5678 to the public internet.
 
-This repository does not provision a VPS, domain, TLS certificate, or always-on server. Those may cost money. A Docker Compose file alone does not create a cloud runtime.
+## Stop and restart
 
-## SYNA integration boundary
+- Stop n8n with Ctrl+C in Termux.
+- Restart with `n8n start`.
+- The `~/.n8n` folder stores local settings and credentials. Do not delete it if you want to keep the trial setup.
+- Release the wake lock after the test with `termux-wake-unlock`.
 
-n8n can orchestrate future engine jobs using HTTP Request and Webhook nodes. The current video engine does not yet expose a production render API, so no end-to-end render workflow is connected here. The intended flow is:
+## SYNA trial boundary
 
-```text
-Schedule / Webhook
-      |
-      v
-n8n validation and job orchestration
-      |
-      v
-SYNA render API (to be implemented)
-      |
-      v
-MP4 output + review/approval
-      |
-      v
-Manual publishing approval
-```
+For the first test, n8n is only the local workflow console/orchestrator. The actual heavy video render remains on GitHub Actions' temporary runner, not on the phone. A GitHub workflow must be triggered through a secured GitHub token before this can become an integrated pipeline. Never paste a personal access token into chat, a public repository, or a workflow JSON export.
 
-Keep the final human review gate. No social upload should happen automatically.
+This local n8n instance is not reachable by GitHub Actions over the public internet. It can still be used manually on the phone for local workflow testing. A remote webhook would require a secure tunnel or public host, which is deliberately excluded from this Rp0 first trial.
 
-## License and cost
+## Current status checklist
 
-The self-hosted Community Edition is available without a subscription for qualifying internal use under n8n's Sustainable Use License. It is not OSI open source. Hosting it still requires a machine that stays online; VPS, storage, bandwidth, and domain costs are separate. Do not offer customers direct access to build or edit workflows on your hosted n8n instance without checking the applicable commercial license.
+- Termux installed by user: pending
+- Node.js version checked: pending
+- n8n npm 2.x installed: pending
+- Local UI opens at 127.0.0.1:5678: pending
+- GitHub Actions trigger connected: pending
+- End-to-end SYNA render: pending
 
-Official references:
-- https://docs.n8n.io/hosting/installation/docker/
-- https://support.n8n.io/article/can-i-use-your-license-for-my-use-case
+## Official references
 
-## Current status
-
-- Docker Compose deployment definition: committed.
-- Example environment template: committed.
-- Container pulled/started: not yet tested.
-- n8n owner account: not created.
-- SYNA render workflow/API: not yet connected.
+- n8n npm installation: https://docs.n8n.io/deploy/host-n8n/install-options/install-with-npm/
+- n8n install requirements: https://docs.n8n.io/deploy/host-n8n/install-options/production-requirements/
+- Termux: https://termux.dev/
