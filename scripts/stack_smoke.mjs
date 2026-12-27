@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 
 const checks = [];
 async function check(name, fn) {
@@ -22,9 +22,10 @@ await check("Remotion Renderer", async () => {
   const m = await import("@remotion/renderer");
   return typeof m.renderMedia === "function" ? "renderMedia available" : "loaded";
 });
-await check("HyperFrames", async () => {
-  const m = await import("hyperframes");
-  return Object.keys(m).slice(0, 5).join(", ") || "package loaded";
+await check("HyperFrames CLI", async () => {
+  const result = spawnSync("npx", ["--no-install", "hyperframes", "--help"], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error((result.stderr || result.stdout || "CLI command failed").slice(0, 500));
+  return "CLI responds to --help";
 });
 console.log(JSON.stringify(checks, null, 2));
 if (checks.some(x => !x.ok)) process.exitCode = 1;
