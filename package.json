@@ -2,7 +2,7 @@
   "name": "syna-ai-video-engine",
   "version": "0.1.0",
   "private": true,
-  "description": "SYNA cloud video engine using HyperFrames, Three.js, and FFmpeg",
+  "description": "SYNA video engine using HyperFrames, Remotion, Three.js, OpenStreetMap, Whisper, and FFmpeg",
   "engines": {
     "node": ">=22.19.0"
   },
@@ -11,11 +11,18 @@
     "doctor": "hyperframes doctor",
     "browser:ensure": "hyperframes browser ensure",
     "preview": "cd video-project && hyperframes preview",
-    "render": "cd video-project && hyperframes render"
+    "render": "cd video-project && hyperframes render",
+    "remotion:studio": "remotion studio src/remotion/index.jsx",
+    "remotion:render": "remotion render src/remotion/index.jsx SynaHelloWorld out/syna-preview.mp4"
   },
   "dependencies": {
     "hyperframes": "0.10.75",
     "three": "^0.182.0",
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "remotion": "4.0.551",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   }
 }
