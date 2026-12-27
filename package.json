@@ -23,6 +23,7 @@
     "@remotion/renderer": "4.0.551",
     "remotion": "4.0.551",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "gsap": "^3.14.2"
   }
 }
