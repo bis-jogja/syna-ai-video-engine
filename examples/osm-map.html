@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SYNA OpenStreetMap Preview</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; }
+    #map { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="Peta OpenStreetMap"></div>
+  <script type="module">
+    import { createOSMMap, addOSMMarker } from "../src/maps/osm.js";
+    const map = createOSMMap(document.getElementById("map"));
+    addOSMMarker(map, [-7.5666, 110.8167]).bindPopup("SYNA map preview");
+  </script>
+</body>
+</html>
