@@ -70,3 +70,8 @@ A separate n8n Community Edition service is defined in `docker-compose.yml`. It 
 See [docs/N8N.md](docs/N8N.md) before deploying to a public server. The default port binding is localhost-only; use HTTPS through a reverse proxy for remote access. Never commit `.env` or expose the n8n editor directly to the public internet.
 
 This adds the n8n deployment configuration only. The service has not been started, and no n8n workflow has yet been connected to the video renderer.
+
+
+## Blender Cycles render worker
+
+A separate headless Blender container is available under the `render` Compose profile. See [docs/BLENDER.md](docs/BLENDER.md) for build and render commands. Put `.blend` scenes in `scenes/`; MP4/PNG outputs are written to `renders/`. The worker uses CPU rendering by default and has not yet been built or tested on a live host.
