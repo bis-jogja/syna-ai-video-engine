@@ -17,5 +17,15 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
 
+  blender-renderer:
+    profiles: ["render"]
+    build:
+      context: .
+      dockerfile: Dockerfile.blender
+    working_dir: /workspace
+    volumes:
+      - ./scenes:/workspace/scenes:ro
+      - ./renders:/workspace/renders
+
 volumes:
   n8n_data:
