@@ -7,10 +7,11 @@
     "node": ">=22.19.0"
   },
   "scripts": {
+    "init:video": "hyperframes init video-project --non-interactive --skip-skills",
     "doctor": "hyperframes doctor",
-    "preview": "hyperframes preview",
-    "render": "hyperframes render",
-    "browser:ensure": "hyperframes browser ensure"
+    "browser:ensure": "hyperframes browser ensure",
+    "preview": "cd video-project && hyperframes preview",
+    "render": "cd video-project && hyperframes render"
   },
   "dependencies": {
     "hyperframes": "0.10.75",
