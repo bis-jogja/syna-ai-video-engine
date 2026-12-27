@@ -39,6 +39,9 @@ def main():
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples = args.samples
+    # Ubuntu Blender builds may omit OpenImageDenoiser (OIDN).
+    # Disable denoising explicitly for portable CPU rendering.
+    scene.cycles.use_denoising = False
     scene.render.resolution_percentage = args.resolution
     scene.render.image_settings.file_format = "PNG"
 
