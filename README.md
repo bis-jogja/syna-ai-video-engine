@@ -56,3 +56,17 @@ Repository scaffold committed. Dependency installation, browser preparation, and
 ## Publishing policy
 
 This project does not publish to YouTube, Instagram, or Facebook automatically. Final video review and explicit approval remain required before any upload.
+
+
+## n8n workflow automation
+
+A separate n8n Community Edition service is defined in `docker-compose.yml`. It uses Docker and a persistent named volume for workflow data and credentials.
+
+1. Copy `.env.example` to `.env`.
+2. Generate a private encryption key, for example with `openssl rand -hex 32`, and put it in `N8N_ENCRYPTION_KEY` in `.env`.
+3. Start n8n with `docker compose up -d n8n`.
+4. Open `http://localhost:5678` on the Docker host and create the owner account.
+
+See [docs/N8N.md](docs/N8N.md) before deploying to a public server. The default port binding is localhost-only; use HTTPS through a reverse proxy for remote access. Never commit `.env` or expose the n8n editor directly to the public internet.
+
+This adds the n8n deployment configuration only. The service has not been started, and no n8n workflow has yet been connected to the video renderer.
