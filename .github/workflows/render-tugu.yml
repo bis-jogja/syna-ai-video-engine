@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Stable Eevee Next rendering profile
+# Stable Eevee rendering profile
 on:
   workflow_dispatch:
   push:
@@ -24,7 +24,8 @@ jobs:
       - name: Install system render, audio and map dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev
+          sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev libgl1-mesa-dri libegl1-mesa
+          export LIBGL_ALWAYS_SOFTWARE=1
           blender --version
           ffmpeg -version | head -n 1
           espeak-ng --voices=id
