@@ -35,7 +35,7 @@ jobs:
         run: npx hyperframes browser ensure
       - name: Prepare Blender Python FBX exporter dependency
         run: |
-          python3 -m pip install --target /tmp/blender-python-modules --only-binary=:all: --python-version 311 --implementation cp --abi cp311 --platform manylinux_2_17_x86_64 numpy==1.26.4
+          python3 -m pip install --target /tmp/blender-python-modules --only-binary=:all: --python-version 312 --implementation cp --abi cp312 --platform manylinux_2_17_x86_64 numpy==1.26.4
       - name: Install CPU-only Whisper transcription
         run: |
           python3 -m venv --system-site-packages .venv-whisper
