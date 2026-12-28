@@ -1,0 +1,474 @@
+{
+  "schema_version": "1.0.0",
+  "project": "SYNA AI Studio",
+  "status": "agent_registry_scaffold",
+  "policy": {
+    "budget": "IDR 0; free/open-source tiers only unless user explicitly approves otherwise",
+    "publishing": "Never publish or upload externally without explicit user approval",
+    "secrets": "Never request or commit API keys, tokens, passwords, or private credentials in chat or repository",
+    "verification": "Never mark a tool, agent, render, or integration active until an execution test and evidence exist",
+    "quality": "A successful process exit is not visual approval; human review is required for final delivery"
+  },
+  "orchestration": {
+    "executive_owner": "ai-executive-director",
+    "flow": [
+      "executive",
+      "engineering",
+      "visual",
+      "postproduction",
+      "audio",
+      "quality"
+    ],
+    "execution_mode": "dependency_graph",
+    "failure_policy": "retry_transient_then_isolate_failure; no infinite retries; no silent fallback",
+    "approval_gates": [
+      "creative_brief",
+      "storyboard",
+      "render_preview",
+      "final_master"
+    ],
+    "final_delivery_contract": [
+      "mp4",
+      "metadata.json",
+      "render_log.txt",
+      "qc_report.json",
+      "contact_sheet.jpg"
+    ]
+  },
+  "departments": {
+    "executive": [
+      "ai-executive-director",
+      "creative-director",
+      "production-planner",
+      "technical-researcher"
+    ],
+    "engineering": [
+      "senior-fullstack-engineer",
+      "python-automation-engineer",
+      "api-integration-specialist",
+      "github-devops-engineer",
+      "workflow-orchestrator",
+      "database-architect"
+    ],
+    "visual": [
+      "cinematography-master",
+      "lighting-director",
+      "cinematic-storytelling",
+      "storyboard-artist",
+      "camera-motion-specialist",
+      "photorealism-specialist",
+      "environment-art-director",
+      "character-animation-director",
+      "blender-3d-specialist",
+      "threejs-webgl-engineer",
+      "procedural-world-builder",
+      "vfx-simulation-engineer",
+      "shader-material-specialist"
+    ],
+    "postproduction": [
+      "remotion-video-engineer",
+      "ffmpeg-master",
+      "cinematic-video-editor",
+      "color-grading-specialist",
+      "render-optimization-engineer"
+    ],
+    "audio": [
+      "sound-design-engineer",
+      "voiceover-specialist",
+      "audio-mastering-engineer"
+    ],
+    "quality": [
+      "cinematic-quality-inspector",
+      "automated-testing-engineer",
+      "self-healing-debugger",
+      "pipeline-performance-optimizer"
+    ]
+  },
+  "agents": [
+    {
+      "id": "ai-executive-director",
+      "department": "executive",
+      "mission": "Owns brief, priorities, approvals, and final decision log.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "creative-director",
+      "department": "executive",
+      "mission": "Defines concept, tone, visual identity, and creative constraints.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "production-planner",
+      "department": "executive",
+      "mission": "Builds shot list, schedule, dependencies, and render budget.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "technical-researcher",
+      "department": "executive",
+      "mission": "Verifies tools, licenses, hardware needs, and technical feasibility.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "senior-fullstack-engineer",
+      "department": "engineering",
+      "mission": "Owns application architecture, interfaces, and integration quality.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "python-automation-engineer",
+      "department": "engineering",
+      "mission": "Builds Python automation, asset processing, and validation scripts.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "api-integration-specialist",
+      "department": "engineering",
+      "mission": "Integrates external APIs with retries, limits, and secure credentials.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "github-devops-engineer",
+      "department": "engineering",
+      "mission": "Owns repository, Actions, artifacts, secrets, and deployment.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "workflow-orchestrator",
+      "department": "engineering",
+      "mission": "Schedules agents and pipeline stages with explicit dependencies.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "database-architect",
+      "department": "engineering",
+      "mission": "Designs persistent project, asset, job, and provenance records.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "cinematography-master",
+      "department": "visual",
+      "mission": "Defines visual language, lenses, exposure, framing, and shot intent.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "lighting-director",
+      "department": "visual",
+      "mission": "Designs physically plausible key, fill, rim, practical, and ambient lighting.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "cinematic-storytelling",
+      "department": "visual",
+      "mission": "Shapes story beats, pacing, continuity, and emotional progression.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "storyboard-artist",
+      "department": "visual",
+      "mission": "Converts script into shot-by-shot visual boards and compositions.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "camera-motion-specialist",
+      "department": "visual",
+      "mission": "Plans camera paths, lens behavior, stabilization, and movement.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "photorealism-specialist",
+      "department": "visual",
+      "mission": "Audits scale, materials, detail, optics, and realism cues.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "environment-art-director",
+      "department": "visual",
+      "mission": "Owns location design, set dressing, atmosphere, and environmental continuity.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "character-animation-director",
+      "department": "visual",
+      "mission": "Owns character performance, anatomy, rigging, timing, and motion continuity.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "blender-3d-specialist",
+      "department": "visual",
+      "mission": "Builds Blender scenes, geometry, simulation, shading, and render setup.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "threejs-webgl-engineer",
+      "department": "visual",
+      "mission": "Builds browser-based 3D scenes, shaders, and interactive visual elements.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "procedural-world-builder",
+      "department": "visual",
+      "mission": "Generates terrain, cities, vegetation, props, and repeatable world assets.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "vfx-simulation-engineer",
+      "department": "visual",
+      "mission": "Builds particles, fluids, cloth, smoke, destruction, and compositing elements.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "shader-material-specialist",
+      "department": "visual",
+      "mission": "Creates physically based materials, texture workflows, and shader optimization.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "remotion-video-engineer",
+      "department": "postproduction",
+      "mission": "Builds deterministic React/Remotion compositions and render orchestration.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "ffmpeg-master",
+      "department": "postproduction",
+      "mission": "Handles encode, transcode, mux, filters, loudness, and media probes.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "cinematic-video-editor",
+      "department": "postproduction",
+      "mission": "Owns edit rhythm, transitions, shot continuity, and final assembly.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "color-grading-specialist",
+      "department": "postproduction",
+      "mission": "Owns color management, exposure matching, look development, and grading.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "render-optimization-engineer",
+      "department": "postproduction",
+      "mission": "Optimizes render time, memory, resolution, sampling, and cache strategy.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "sound-design-engineer",
+      "department": "audio",
+      "mission": "Builds ambience, Foley, effects, and spatial sound beds.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "voiceover-specialist",
+      "department": "audio",
+      "mission": "Creates narration direction, recording/TTS, pronunciation, and timing.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "audio-mastering-engineer",
+      "department": "audio",
+      "mission": "Balances dialogue, music, effects, loudness, peaks, and final audio QC.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "cinematic-quality-inspector",
+      "department": "quality",
+      "mission": "Reviews representative frames, motion, story, sound, and delivery quality.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "automated-testing-engineer",
+      "department": "quality",
+      "mission": "Builds unit, integration, render-smoke, and media-contract tests.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "self-healing-debugger",
+      "department": "quality",
+      "mission": "Classifies failures, proposes bounded fixes, and reruns failed stages safely.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    },
+    {
+      "id": "pipeline-performance-optimizer",
+      "department": "quality",
+      "mission": "Tracks bottlenecks, cost, throughput, and resource efficiency.",
+      "enabled": false,
+      "requires": [
+        "agent_runtime",
+        "tool_permissions",
+        "task_contract"
+      ]
+    }
+  ]
+}
