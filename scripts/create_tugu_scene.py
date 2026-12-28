@@ -120,7 +120,7 @@ def main():
     txt("TARGET SIGNAL  :  LOCKED",(4,-7,4.8),.32,gold)
     # Render settings
     s=bpy.context.scene; s.frame_start=1; s.frame_end=360; s.render.fps=24
-    s.render.resolution_x=1280; s.render.resolution_y=720; s.render.resolution_percentage=100
+    s.render.resolution_x=1920; s.render.resolution_y=1080; s.render.resolution_percentage=100
     s.render.engine="CYCLES"; s.cycles.samples=32
     s.world.color=(.012,.018,.035)
     s.view_settings.view_transform="AgX"
