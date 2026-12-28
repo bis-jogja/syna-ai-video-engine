@@ -1,0 +1,25 @@
+name: SYNA Live Model Provider Smoke Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provider-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test configured provider
+        env:
+          SYNA_LLM_BASE_URL: https://openrouter.ai/api/v1
+          SYNA_LLM_MODEL: nvidia/nemotron-3-ultra-550b-a55b:free
+          SYNA_LLM_API_KEY: ${{ secrets.SYNA_LLM_API_KEY }}
+        run: python -m agents.providers.smoke_test
