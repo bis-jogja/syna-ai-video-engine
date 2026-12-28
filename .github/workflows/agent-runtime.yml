@@ -1,0 +1,29 @@
+name: SYNA Agent Runtime Checks
+on:
+  push:
+    paths:
+      - "agents/**"
+      - "tests/test_agent_runtime.py"
+      - ".github/workflows/agent-runtime.yml"
+  pull_request:
+    paths:
+      - "agents/**"
+      - "tests/test_agent_runtime.py"
+      - ".github/workflows/agent-runtime.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-agent-control-plane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate registry
+        run: python agents/runtime.py validate
+      - name: Test orchestration planner
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Build sample production plan
+        run: python agents/runtime.py plan --brief "SYNA agent control-plane smoke test" --output /tmp/syna-agent-plan.json
