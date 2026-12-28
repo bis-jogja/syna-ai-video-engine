@@ -59,10 +59,10 @@ let seed=20261228; const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return see
 for(let i=0;i<80;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),new THREE.MeshBasicMaterial({color:0x49dff5}));m.position.set((rand()-.5)*8,(rand()-.5)*3,(rand()-.5)*4);points.add(m);}
 let avatar=null;
 try{avatar=await loadRocketboxAvatar("assets/rocketbox-compatible-explorer.fbx",{scale:.8});avatar.position.set(1.45,-1.18,.1);avatar.rotation.y=-.25;scene.add(avatar);window.__synaAvatarLoaded=true;}catch(e){console.error("FBX avatar load failed",e);throw e;}
-const map=L.map("map",{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([-7.7829,110.3671],14);
+const map=L.map("map",{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([-7.7829,110.3671],15);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
 L.marker([-7.7829,110.3671]).addTo(map).bindTooltip("Tugu Yogyakarta",{permanent:true,direction:"top"});
-window.__timelines=window.__timelines||{};
+map.whenReady(()=>setTimeout(()=>map.invalidateSize(true),700));\nwindow.__timelines=window.__timelines||{};
 const tl=gsap.timeline({paused:true});
 tl.fromTo("#plate",{scale:1.02},{scale:1.12,duration:15,ease:"none"},0);
 tl.fromTo("#status",{opacity:0,x:-30},{opacity:1,x:0,duration:.8},0);
