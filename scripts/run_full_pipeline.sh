@@ -5,39 +5,33 @@ export LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p renders assets video-project/assets public transcripts
 : > renders/stage-success.txt
 
-# 1. Export a clearly-labelled procedural stand-in. It is not Microsoft Rocketbox.
-blender --background --python scripts/create_avatar.py
-cp assets/rocketbox-compatible-explorer.fbx video-project/assets/rocketbox-compatible-explorer.fbx
-test -s video-project/assets/rocketbox-compatible-explorer.fbx
-echo "blender-fbx-export:ok" >> renders/stage-success.txt
-
-# 2. Build the scene, then render the complete animated camera move with Eevee Next.
+# 1. Build the scene, then render the complete animated camera move with Eevee Next.
 blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
 blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/blender-tugu.mp4 --animation --samples 64 --resolution 100
 test -s renders/blender-tugu.mp4
 ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json renders/blender-tugu.mp4 > renders/blender-scene-probe.json
 echo "blender-eevee-next-animation:ok" >> renders/stage-success.txt
 
-# 3. Generate concise Indonesian narration and obtain real Whisper timestamps.
+# 2. Generate concise Indonesian narration and obtain real Whisper timestamps.
 espeak-ng -v id -s 165 -p 43 -w assets/narration.wav "Yogyakarta. Di tengah kota, Tugu berdiri sebagai penanda sejarah. Cahaya malam menyentuh batu-batunya, sementara jalanan terus bergerak. Kota ini menyimpan cerita dan terus melangkah ke masa depan."
 .venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
 test -s transcripts/narration.srt
 echo "espeak-ng-and-whisper-srt:ok" >> renders/stage-success.txt
 
-# 4. HyperFrames adds designed titles and controlled 3D overlays to the animated Blender plate.
+# 3. HyperFrames adds designed titles and controlled 3D overlays to the animated Blender plate.
 cp renders/blender-tugu.mp4 video-project/assets/blender-tugu.mp4
 npx hyperframes lint video-project
 npx hyperframes render -c video-project/index.html -o renders/hyperframes.mp4 --fps 24 --quality high
 test -s renders/hyperframes.mp4
 echo "hyperframes-threejs-gsap:ok" >> renders/stage-success.txt
 
-# 5. Remotion applies final branded finishing.
+# 4. Remotion applies final branded finishing.
 cp renders/hyperframes.mp4 public/hyperframes.mp4
 npx remotion render src/remotion/index.jsx SynaFinal renders/remotion-finished.mp4 --codec h264 --crf 17 --props='{}'
 test -s renders/remotion-finished.mp4
 echo "remotion-master:ok" >> renders/stage-success.txt
 
-# 6. Mux the actual Whisper SRT and narration. Preserve 1080p master dimensions.
+# 5. Mux the actual Whisper SRT and narration. Preserve 1080p master dimensions.
 ffmpeg -y -i renders/remotion-finished.mp4 -i assets/narration.wav \
   -vf "subtitles=transcripts/narration.srt:force_style='FontName=Liberation Sans,FontSize=22,Outline=2,Shadow=1,MarginV=48'" \
   -map 0:v:0 -map 1:a:0 -af "loudnorm=I=-16:TP=-1.5:LRA=11,apad" -t 15 \
