@@ -21,7 +21,6 @@ echo "espeak-ng-and-whisper:ok" >> renders/stage-success.txt
 # 4. Vendor browser libraries inside the HyperFrames project so paths stay within the project root.
 cp -a node_modules/three video-project/vendor/three
 cp -a node_modules/gsap video-project/vendor/gsap
-cp -a node_modules/leaflet video-project/vendor/leaflet
 cp src/avatars/rocketbox-loader.js video-project/vendor/rocketbox-loader.js
 # HyperFrames uses Leaflet/OSM, Three.js FBXLoader and GSAP in the actual browser composition.
 npx hyperframes lint video-project
