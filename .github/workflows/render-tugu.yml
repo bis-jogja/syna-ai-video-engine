@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Single active job; verified Three.js import map and CDN Leaflet
+# Single active job; pinned CDN Three.js and GSAP with local FBX loader
 on:
   workflow_dispatch:
   push:
