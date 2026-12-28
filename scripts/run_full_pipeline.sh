@@ -1,50 +1,72 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export PYTHONPATH="/tmp/blender-python-modules:${PYTHONPATH:-}"
+export LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p renders assets video-project/assets public transcripts
 : > renders/stage-success.txt
-# 1. Export original FBX proxy; existing Rocketbox-compatible loader consumes it in Three.js.
+
+# 1. Export a clearly-labelled procedural stand-in. It is not Microsoft Rocketbox.
 blender --background --python scripts/create_avatar.py
 cp assets/rocketbox-compatible-explorer.fbx video-project/assets/rocketbox-compatible-explorer.fbx
 test -s video-project/assets/rocketbox-compatible-explorer.fbx
 echo "blender-fbx-export:ok" >> renders/stage-success.txt
-# 2. Build and render the cinematic landmark sequence.
+
+# 2. Build the scene, then render the complete animated camera move with Eevee Next.
 blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
-blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output video-project/assets/blender-tugu.png --frame 180 --samples 8 --resolution 100
-test -s video-project/assets/blender-tugu.png
-echo "blender-scene-render:ok" >> renders/stage-success.txt
-# 3. Generate Indonesian narration and transcribe it with Whisper.
-espeak-ng -v id -s 145 -p 43 -w assets/narration.wav "Yogyakarta. Di jantung kota, Tugu berdiri sebagai penanda sejarah dan denyut kehidupan. Dari jalanan yang basah hingga cahaya malam, kota ini terus bergerak. Inilah Yogyakarta, ruang tempat tradisi dan masa depan bertemu."
-.venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format txt --output_dir transcripts --fp16 False
-test -s transcripts/narration.txt
-printf "1\\n00:00:00,000 --> 00:00:04,000\\nYOGYAKARTA. DI JANTUNG KOTA, TUGU BERDIRI\\n\\n2\\n00:00:04,000 --> 00:00:08,500\\nSEBAGAI SAKSI PERJALANAN SEJARAH DAN DENYUT KEHIDUPAN.\\n\\n3\\n00:00:08,500 --> 00:00:12,000\\nCAHAYA MALAM MENYENTUH BATU-BATU TUANYA,\\n\\n4\\n00:00:12,000 --> 00:00:15,000\\nSEMENTARA KOTA TERUS BERGERAK.\\n" > transcripts/narration.srt
-echo "espeak-ng-and-whisper:ok" >> renders/stage-success.txt
-# 4. Vendor browser libraries inside the HyperFrames project so paths stay within the project root.
-# HyperFrames uses Leaflet/OSM, Three.js FBXLoader and GSAP in the actual browser composition.
+blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/blender-tugu.mp4 --animation --samples 64 --resolution 100
+test -s renders/blender-tugu.mp4
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json renders/blender-tugu.mp4 > renders/blender-scene-probe.json
+echo "blender-eevee-next-animation:ok" >> renders/stage-success.txt
+
+# 3. Generate concise Indonesian narration and obtain real Whisper timestamps.
+espeak-ng -v id -s 165 -p 43 -w assets/narration.wav "Yogyakarta. Di tengah kota, Tugu berdiri sebagai penanda sejarah. Cahaya malam menyentuh batu-batunya, sementara jalanan terus bergerak. Kota ini menyimpan cerita dan terus melangkah ke masa depan."
+.venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
+test -s transcripts/narration.srt
+echo "espeak-ng-and-whisper-srt:ok" >> renders/stage-success.txt
+
+# 4. HyperFrames adds designed titles and controlled 3D overlays to the animated Blender plate.
+cp renders/blender-tugu.mp4 video-project/assets/blender-tugu.mp4
 npx hyperframes lint video-project
-npx hyperframes render -c video-project/index.html -o renders/hyperframes.mp4 --fps 24 --quality draft
+npx hyperframes render -c video-project/index.html -o renders/hyperframes.mp4 --fps 24 --quality high
 test -s renders/hyperframes.mp4
-echo "hyperframes-threejs-gsap-osm:ok" >> renders/stage-success.txt
-# 5. Remotion applies the finishing layer to the HyperFrames master.
+echo "hyperframes-threejs-gsap:ok" >> renders/stage-success.txt
+
+# 5. Remotion applies final branded finishing.
 cp renders/hyperframes.mp4 public/hyperframes.mp4
-npx remotion render src/remotion/index.jsx SynaFinal renders/remotion-finished.mp4 --codec h264 --props='{}'
+npx remotion render src/remotion/index.jsx SynaFinal renders/remotion-finished.mp4 --codec h264 --crf 17 --props='{}'
 test -s renders/remotion-finished.mp4
 echo "remotion-master:ok" >> renders/stage-success.txt
-# 6. FFmpeg muxes narration and Whisper subtitles; ffprobe validates output.
-ffmpeg -y -i renders/remotion-finished.mp4 -i assets/narration.wav -vf "subtitles=transcripts/narration.srt:force_style='FontName=Arial,FontSize=19,Outline=2,Shadow=1,MarginV=36'" -map 0:v:0 -map 1:a:0 -af apad -t 15 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k renders/SYNA-Tugu-Full-Stack-15s.mp4
+
+# 6. Mux the actual Whisper SRT and narration. Preserve 1080p master dimensions.
+ffmpeg -y -i renders/remotion-finished.mp4 -i assets/narration.wav \
+  -vf "subtitles=transcripts/narration.srt:force_style='FontName=Liberation Sans,FontSize=22,Outline=2,Shadow=1,MarginV=48'" \
+  -map 0:v:0 -map 1:a:0 -af "loudnorm=I=-16:TP=-1.5:LRA=11,apad" -t 15 \
+  -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart \
+  renders/SYNA-Tugu-Full-Stack-15s.mp4
+
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json renders/SYNA-Tugu-Full-Stack-15s.mp4 | tee renders/ffprobe.json
 python3 - <<'PY'
 import json,os
-p="renders/SYNA-Tugu-Full-Stack-15s.mp4"; d=json.load(open("renders/ffprobe.json"))
-assert os.path.getsize(p)>500000, "MP4 unexpectedly small"
-assert any(s.get("codec_name")=="h264" for s in d["streams"]), "H.264 video missing"
-assert any(s.get("codec_name")=="aac" for s in d["streams"]), "AAC audio missing"
+p="renders/SYNA-Tugu-Full-Stack-15s.mp4"
+d=json.load(open("renders/ffprobe.json"))
+streams=d["streams"]
+v=next((s for s in streams if s.get("codec_name")=="h264"),None)
+a=next((s for s in streams if s.get("codec_name")=="aac"),None)
+assert os.path.getsize(p)>1_000_000, "Final MP4 too small for expected production master"
+assert v and v.get("width",0)>=1920 and v.get("height",0)>=1080, "Final video must be at least 1080p"
+assert a, "AAC audio missing"
 duration=float(d["format"]["duration"])
-assert 14.0 <= duration <= 16.5, f"Unexpected duration {duration}"
-print("FINAL_MP4_VALIDATED",d["format"])
+assert 14.8 <= duration <= 15.2, f"Unexpected duration {duration}"
+assert os.path.getsize("transcripts/narration.srt")>20, "Whisper SRT missing"
+print("TECHNICAL_QC_PASS",d["format"],v)
 PY
+echo "ffmpeg-audio-subtitle-encode-and-1080p-qc:ok" >> renders/stage-success.txt
+
+# Manifest only records executed stages; it does not claim aesthetic quality.
 python3 - <<'PY'
-import json
-stages=["Blender FBX export","Blender landmark render","eSpeak NG Indonesian narration","Whisper Indonesian subtitles","HyperFrames with Leaflet OSM, Three.js FBXLoader and GSAP","Remotion finishing","FFmpeg mux and ffprobe validation"]
-json.dump({"pipeline":"SYNA Full Stack 15s","status":"success","stages":[{"name":s,"status":"success"} for s in stages]},open("renders/pipeline_manifest.json","w"),indent=2)
+import json,hashlib,os
+p="renders/SYNA-Tugu-Full-Stack-15s.mp4"
+h=hashlib.sha256(open(p,"rb").read()).hexdigest()
+stages=[x.strip() for x in open("renders/stage-success.txt") if x.strip()]
+json.dump({"pipeline":"SYNA production pipeline","technical_status":"pass","visual_status":"requires_human_review","stages":stages,"output":{"path":p,"bytes":os.path.getsize(p),"sha256":h}},open("renders/pipeline_manifest.json","w"),indent=2)
 PY
