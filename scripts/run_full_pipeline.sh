@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+export PYTHONPATH="/tmp/blender-python-modules:${PYTHONPATH:-}"
 mkdir -p renders assets video-project/assets public transcripts
 : > renders/stage-success.txt
 # 1. Export original FBX proxy; existing Rocketbox-compatible loader consumes it in Three.js.
