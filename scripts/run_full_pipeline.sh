@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export PYTHONPATH="/tmp/blender-python-modules:${PYTHONPATH:-}"
-mkdir -p renders assets video-project/assets public transcripts
+mkdir -p renders assets video-project/assets video-project/vendor public transcripts
 : > renders/stage-success.txt
 # 1. Export original FBX proxy; existing Rocketbox-compatible loader consumes it in Three.js.
 blender --background --python scripts/create_avatar.py
-test -s assets/rocketbox-compatible-explorer.fbx
+cp assets/rocketbox-compatible-explorer.fbx video-project/assets/rocketbox-compatible-explorer.fbx
+test -s video-project/assets/rocketbox-compatible-explorer.fbx
 echo "blender-fbx-export:ok" >> renders/stage-success.txt
 # 2. Build and render the cinematic landmark sequence.
 blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
@@ -14,10 +15,15 @@ test -s video-project/assets/blender-tugu.png
 echo "blender-scene-render:ok" >> renders/stage-success.txt
 # 3. Generate Indonesian narration and transcribe it with Whisper.
 espeak-ng -v id -s 145 -p 43 -w assets/narration.wav "Yogyakarta. Di jantung kota, Tugu berdiri sebagai penanda sejarah dan denyut kehidupan. Dari jalanan yang basah hingga cahaya malam, kota ini terus bergerak. Inilah Yogyakarta, ruang tempat tradisi dan masa depan bertemu."
-.venv-whisper/bin/whisper assets/narration.wav --model tiny --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
+.venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
 test -s transcripts/narration.srt
 echo "espeak-ng-and-whisper:ok" >> renders/stage-success.txt
-# 4. HyperFrames renders the timeline; HTML uses Leaflet/OSM, Three.js FBXLoader and GSAP.
+# 4. Vendor browser libraries inside the HyperFrames project so paths stay within the project root.
+cp -a node_modules/three video-project/vendor/three
+cp -a node_modules/gsap video-project/vendor/gsap
+cp -a node_modules/leaflet video-project/vendor/leaflet
+cp src/avatars/rocketbox-loader.js video-project/vendor/rocketbox-loader.js
+# HyperFrames uses Leaflet/OSM, Three.js FBXLoader and GSAP in the actual browser composition.
 npx hyperframes lint video-project
 npx hyperframes render -c video-project/index.html -o renders/hyperframes.mp4 --fps 24 --quality draft
 test -s renders/hyperframes.mp4
