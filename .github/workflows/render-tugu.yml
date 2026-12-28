@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Single active job; deterministic HyperFrames composition with CDN Leaflet
+# Single active job; verified Three.js import map and CDN Leaflet
 on:
   workflow_dispatch:
   push:
