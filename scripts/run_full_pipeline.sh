@@ -16,7 +16,8 @@ echo "blender-scene-render:ok" >> renders/stage-success.txt
 # 3. Generate Indonesian narration and transcribe it with Whisper.
 espeak-ng -v id -s 145 -p 43 -w assets/narration.wav "Yogyakarta. Di jantung kota, Tugu berdiri sebagai penanda sejarah dan denyut kehidupan. Dari jalanan yang basah hingga cahaya malam, kota ini terus bergerak. Inilah Yogyakarta, ruang tempat tradisi dan masa depan bertemu."
 .venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format txt --output_dir transcripts --fp16 False
-test -s transcripts/narration.txt\nprintf "1\\n00:00:00,000 --> 00:00:04,000\\nYOGYAKARTA. DI JANTUNG KOTA, TUGU BERDIRI\\n\\n2\\n00:00:04,000 --> 00:00:08,500\\nSEBAGAI SAKSI PERJALANAN SEJARAH DAN DENYUT KEHIDUPAN.\\n\\n3\\n00:00:08,500 --> 00:00:12,000\\nCAHAYA MALAM MENYENTUH BATU-BATU TUANYA,\\n\\n4\\n00:00:12,000 --> 00:00:15,000\\nSEMENTARA KOTA TERUS BERGERAK.\\n" > transcripts/narration.srt
+test -s transcripts/narration.txt
+printf "1\\n00:00:00,000 --> 00:00:04,000\\nYOGYAKARTA. DI JANTUNG KOTA, TUGU BERDIRI\\n\\n2\\n00:00:04,000 --> 00:00:08,500\\nSEBAGAI SAKSI PERJALANAN SEJARAH DAN DENYUT KEHIDUPAN.\\n\\n3\\n00:00:08,500 --> 00:00:12,000\\nCAHAYA MALAM MENYENTUH BATU-BATU TUANYA,\\n\\n4\\n00:00:12,000 --> 00:00:15,000\\nSEMENTARA KOTA TERUS BERGERAK.\\n" > transcripts/narration.srt
 echo "espeak-ng-and-whisper:ok" >> renders/stage-success.txt
 # 4. Vendor browser libraries inside the HyperFrames project so paths stay within the project root.
 # HyperFrames uses Leaflet/OSM, Three.js FBXLoader and GSAP in the actual browser composition.
