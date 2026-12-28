@@ -13,8 +13,30 @@ def args():
 
 def mat(name,color,metal=0.0,rough=.5, emission=None):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
-    bs=m.node_tree.nodes.get("Principled BSDF"); bs.inputs["Base Color"].default_value=(*color,1)
+    nodes=m.node_tree.nodes; links=m.node_tree.links
+    bs=nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value=(*color,1)
     bs.inputs["Metallic"].default_value=metal; bs.inputs["Roughness"].default_value=rough
+    # Procedural micro-surface response: avoids the plastic/flat appearance of plain diffuse blocks.
+    if "stone" in name.lower() or "asphalt" in name.lower():
+        noise=nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value=7.5
+        noise.inputs["Detail"].default_value=5.0; noise.inputs["Roughness"].default_value=.72
+        noise.inputs["Distortion"].default_value=.18
+        bump=nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value=.22
+        bump.inputs["Distance"].default_value=.065 if "stone" in name.lower() else .035
+        links.new(noise.outputs["Fac"],bump.inputs["Height"])
+        links.new(bump.outputs["Normal"],bs.inputs["Normal"])
+        ramp=nodes.new("ShaderNodeValToRGB")
+        if "stone" in name.lower():
+            ramp.color_ramp.elements[0].position=.18
+            ramp.color_ramp.elements[0].color=(.31,.27,.20,1)
+            ramp.color_ramp.elements[1].position=.82
+            ramp.color_ramp.elements[1].color=(.82,.76,.63,1)
+        else:
+            ramp.color_ramp.elements[0].color=(.006,.009,.014,1)
+            ramp.color_ramp.elements[1].color=(.065,.085,.105,1)
+        links.new(noise.outputs["Fac"],ramp.inputs["Fac"])
+        links.new(ramp.outputs["Color"],bs.inputs["Base Color"])
     if emission:
         bs.inputs["Emission Color"].default_value=(*color,1); bs.inputs["Emission Strength"].default_value=emission
     return m
@@ -38,7 +60,7 @@ def main():
     a=args(); random.seed(19); bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     # Palette
     asphalt=mat("Rain soaked asphalt",(0.018,.035,.055),.72,.18)
-    stone=mat("Warm ivory Tugu stone",(.72,.67,.52),.18,.34)
+    stone=mat("Warm ivory Tugu stone",(.72,.67,.52),.02,.78)
     dark=mat("Midnight architecture",(.018,.045,.075),.35,.38)
     glass=mat("Blue glass",(.025,.15,.22),.65,.12)
     gold=mat("Mission amber",(.95,.42,.055),.45,.24,2.0)
