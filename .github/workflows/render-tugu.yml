@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Stable Eevee rendering profile
+# Single active job; stable Blender Workbench plate
 on:
   workflow_dispatch:
   push:
@@ -10,7 +10,7 @@ permissions:
   actions: read
 concurrency:
   group: syna-full-stack-render
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   render:
     runs-on: ubuntu-24.04
