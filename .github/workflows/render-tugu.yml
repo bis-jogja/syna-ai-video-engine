@@ -1,46 +1,53 @@
-name: SYNA Cinematic Tugu Render
+name: SYNA Full Stack Cinematic Render
 on:
   workflow_dispatch:
   push:
     paths:
-      - "scripts/create_tugu_scene.py"
-      - "scripts/blender_render.py"
-      - "scripts/stack_smoke.mjs"
-      - "package.json"
       - ".github/workflows/render-tugu.yml"
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: syna-full-stack-render
+  cancel-in-progress: false
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install and verify JavaScript video stack
+      - name: Install system render, audio and map dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev
+          blender --version
+          ffmpeg -version | head -n 1
+          espeak-ng --voices=id
+      - name: Install JavaScript render stack
         run: |
           npm install --no-audit --no-fund
           node scripts/stack_smoke.mjs
-      - name: Install Blender and FFmpeg
+      - name: Prepare HyperFrames browser
+        run: npx hyperframes browser ensure
+      - name: Install free local Whisper transcription
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
-          blender --version
-          ffmpeg -version | head -n 1
-      - name: Build procedural Tugu scene
-        run: |
-          mkdir -p renders
-          blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
-      - name: Render 15-second cinematic
-        run: |
-          blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/tugu-raw.mp4 --animation --samples 8 --resolution 50
-          ffmpeg -y -i renders/tugu-raw.mp4 -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c:v libx264 -preset veryfast -crf 20 -an renders/SYNA-Tugu-Cinematic-15s.mp4
-          ffprobe -v error -show_entries format=duration,size -of json renders/SYNA-Tugu-Cinematic-15s.mp4
-      - name: Upload MP4 artifact
+          python3 -m venv --system-site-packages .venv-whisper
+          .venv-whisper/bin/pip install --upgrade pip
+          .venv-whisper/bin/pip install openai-whisper
+      - name: Run single sequential full-stack render
+        run: bash scripts/run_full_pipeline.sh
+      - name: Upload verified MP4 and pipeline evidence
         uses: actions/upload-artifact@v4
         with:
-          name: SYNA-Tugu-Cinematic-15s
-          path: renders/SYNA-Tugu-Cinematic-15s.mp4
+          name: SYNA-Full-Stack-15s
+          path: |
+            renders/SYNA-Tugu-Full-Stack-15s.mp4
+            renders/pipeline_manifest.json
+            renders/ffprobe.json
+            renders/stage-success.txt
           if-no-files-found: error
           retention-days: 7
