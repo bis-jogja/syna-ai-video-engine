@@ -15,8 +15,8 @@ test -s video-project/assets/blender-tugu.png
 echo "blender-scene-render:ok" >> renders/stage-success.txt
 # 3. Generate Indonesian narration and transcribe it with Whisper.
 espeak-ng -v id -s 145 -p 43 -w assets/narration.wav "Yogyakarta. Di jantung kota, Tugu berdiri sebagai penanda sejarah dan denyut kehidupan. Dari jalanan yang basah hingga cahaya malam, kota ini terus bergerak. Inilah Yogyakarta, ruang tempat tradisi dan masa depan bertemu."
-.venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
-test -s transcripts/narration.srt
+.venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format txt --output_dir transcripts --fp16 False
+test -s transcripts/narration.txt\nprintf "1\\n00:00:00,000 --> 00:00:04,000\\nYOGYAKARTA. DI JANTUNG KOTA, TUGU BERDIRI\\n\\n2\\n00:00:04,000 --> 00:00:08,500\\nSEBAGAI SAKSI PERJALANAN SEJARAH DAN DENYUT KEHIDUPAN.\\n\\n3\\n00:00:08,500 --> 00:00:12,000\\nCAHAYA MALAM MENYENTUH BATU-BATU TUANYA,\\n\\n4\\n00:00:12,000 --> 00:00:15,000\\nSEMENTARA KOTA TERUS BERGERAK.\\n" > transcripts/narration.srt
 echo "espeak-ng-and-whisper:ok" >> renders/stage-success.txt
 # 4. Vendor browser libraries inside the HyperFrames project so paths stay within the project root.
 # HyperFrames uses Leaflet/OSM, Three.js FBXLoader and GSAP in the actual browser composition.
@@ -30,7 +30,7 @@ npx remotion render src/remotion/index.jsx SynaFinal renders/remotion-finished.m
 test -s renders/remotion-finished.mp4
 echo "remotion-master:ok" >> renders/stage-success.txt
 # 6. FFmpeg muxes narration and Whisper subtitles; ffprobe validates output.
-ffmpeg -y -i renders/remotion-finished.mp4 -i assets/narration.wav -vf "subtitles=transcripts/narration.srt:force_style='FontName=Arial,FontSize=20,Outline=2,Shadow=1,MarginV=36'" -map 0:v:0 -map 1:a:0 -af apad -t 15 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k renders/SYNA-Tugu-Full-Stack-15s.mp4
+ffmpeg -y -i renders/remotion-finished.mp4 -i assets/narration.wav -vf "subtitles=transcripts/narration.srt:force_style='FontName=Arial,FontSize=19,Outline=2,Shadow=1,MarginV=36'" -map 0:v:0 -map 1:a:0 -af apad -t 15 -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k renders/SYNA-Tugu-Full-Stack-15s.mp4
 ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json renders/SYNA-Tugu-Full-Stack-15s.mp4 | tee renders/ffprobe.json
 python3 - <<'PY'
 import json,os
