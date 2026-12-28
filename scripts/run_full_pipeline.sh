@@ -9,8 +9,8 @@ test -s assets/rocketbox-compatible-explorer.fbx
 echo "blender-fbx-export:ok" >> renders/stage-success.txt
 # 2. Build and render the cinematic landmark sequence.
 blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
-blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output video-project/assets/blender-tugu.mp4 --animation --samples 8 --resolution 60
-test -s video-project/assets/blender-tugu.mp4
+blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output video-project/assets/blender-tugu.png --frame 180 --samples 8 --resolution 100
+test -s video-project/assets/blender-tugu.png
 echo "blender-scene-render:ok" >> renders/stage-success.txt
 # 3. Generate Indonesian narration and transcribe it with Whisper.
 espeak-ng -v id -s 145 -p 43 -w assets/narration.wav "Yogyakarta. Di jantung kota, Tugu berdiri sebagai penanda sejarah dan denyut kehidupan. Dari jalanan yang basah hingga cahaya malam, kota ini terus bergerak. Inilah Yogyakarta, ruang tempat tradisi dan masa depan bertemu."
