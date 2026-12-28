@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Single active job; vendored HyperFrames assets and stable composition
+# Single active job; deterministic HyperFrames composition with CDN Leaflet
 on:
   workflow_dispatch:
   push:
