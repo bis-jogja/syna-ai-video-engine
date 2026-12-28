@@ -33,8 +33,14 @@ def main():
     os.makedirs(os.path.dirname(out),exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.input))
     s=bpy.context.scene
-    # Eevee Next preserves PBR materials, lights, shadows and reflections.
-    s.render.engine="BLENDER_EEVEE_NEXT"
+    # Select the best physically shaded Eevee engine supported by this Blender build.
+    available={item.identifier for item in s.bl_rna.properties["render"].fixed_type.properties["engine"].enum_items}
+    if "BLENDER_EEVEE_NEXT" in available:
+        s.render.engine="BLENDER_EEVEE_NEXT"
+    elif "BLENDER_EEVEE" in available:
+        s.render.engine="BLENDER_EEVEE"
+    else:
+        s.render.engine="CYCLES"
     if hasattr(s,"eevee"):
         if hasattr(s.eevee,"taa_render_samples"):
             s.eevee.taa_render_samples=a.samples
