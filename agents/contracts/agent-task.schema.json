@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syna-ai-studio.local/schemas/agent-task.schema.json",
+  "title": "SYNA Agent Task Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "project_id", "agent_id", "stage_id", "objective", "inputs", "constraints", "expected_output", "status"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "task_id": { "type": "string", "minLength": 1 },
+    "project_id": { "type": "string", "minLength": 1 },
+    "agent_id": { "type": "string", "minLength": 1 },
+    "stage_id": { "type": "string", "minLength": 1 },
+    "objective": { "type": "string", "minLength": 1 },
+    "inputs": { "type": "object" },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "budget_idr": { "const": 0 },
+        "no_external_publish": { "const": true },
+        "no_secret_echo": { "const": true },
+        "human_review_required": { "const": true }
+      },
+      "required": ["budget_idr", "no_external_publish", "no_secret_echo", "human_review_required"],
+      "additionalProperties": true
+    },
+    "expected_output": {
+      "type": "object",
+      "required": ["format", "required_fields"],
+      "properties": {
+        "format": { "enum": ["json", "text", "file_manifest"] },
+        "required_fields": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "evidence": { "type": "array", "items": { "type": "object" } },
+    "status": { "enum": ["queued", "running", "blocked", "succeeded", "failed", "cancelled"] }
+  }
+}
