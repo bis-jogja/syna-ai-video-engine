@@ -17,9 +17,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test configured provider
+      - name: Test configured Google AI Studio Free Tier provider
         env:
-          SYNA_LLM_BASE_URL: https://openrouter.ai/api/v1
-          SYNA_LLM_MODEL: nvidia/nemotron-3-ultra-550b-a55b:free
+          SYNA_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+          SYNA_LLM_MODEL: gemini-3.8-flash
           SYNA_LLM_API_KEY: ${{ secrets.SYNA_LLM_API_KEY }}
         run: python -m agents.providers.smoke_test
