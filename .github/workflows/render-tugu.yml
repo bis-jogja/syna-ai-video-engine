@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Single active job; embedded FBXLoader wrapper with CDN Three.js and GSAP
+# Single active job; rerun after subtitle pipeline fix (v2)
 on:
   workflow_dispatch:
   push:
