@@ -24,7 +24,7 @@ jobs:
       - name: Install system render, audio and map dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev libgl1-mesa-dri libegl1-mesa
+          sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev libgl1-mesa-dri libegl1
           export LIBGL_ALWAYS_SOFTWARE=1
           blender --version
           ffmpeg -version | head -n 1
