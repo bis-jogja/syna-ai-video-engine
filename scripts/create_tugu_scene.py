@@ -57,6 +57,28 @@ def main():
     bpy.ops.mesh.primitive_cone_add(vertices=8,radius1=.85,radius2=.12,depth=1.45,location=(0,0,4.7))
     bpy.context.object.name="Tugu crown"; bpy.context.object.data.materials.append(stone)
     cyl("Tugu top finial",(0,0,5.55),.12,.55,gold,12)
+    # Architectural detailing: carved plinth courses, stepped crown, inset panels and uplights.
+    for z,r in [(0.18,2.82),(0.48,2.58),(0.92,2.12),(3.55,1.08),(3.82,.94)]:
+        cyl("Tugu carved stone course",(0,0,z),r,.10,stone,8)
+    cyl("Crown collar",(0,0,4.05),.82,.22,stone,8)
+    bpy.ops.mesh.primitive_cone_add(vertices=8,radius1=.86,radius2=.16,depth=1.0,location=(0,0,4.65))
+    bpy.context.object.name="Tugu stepped crown"; bpy.context.object.data.materials.append(stone)
+    cyl("Crown gold detail",(0,0,5.18),.20,.08,gold,16)
+    for i in range(8):
+        ang=i*math.tau/8
+        x,y=1.15*math.cos(ang),1.15*math.sin(ang)
+        panel=cube("Inset vertical stone panel",(x,y,2.15),(.08,.18,1.5),dark,.025)
+        panel.rotation_euler[2]=ang
+        bpy.ops.object.light_add(type="POINT",location=(x*1.3,y*1.3,.8))
+        lamp=bpy.context.object; lamp.name="Warm Tugu uplight"; lamp.data.energy=75
+        lamp.data.color=(1,.48,.2); lamp.data.shadow_soft_size=.8
+    # Foreground wet-street reflections and warm street lamps.
+    for i in range(22):
+        x=random.uniform(-16,16); y=random.uniform(-17,-7)
+        cube("Wet pavement reflection",(x,y,-.075),(random.uniform(.4,2.2),.12,.012),glass,.035)
+    for x in (-6,6):
+        cyl("Street lamp post",(x,-4,2.0),.055,4.0,dark,16)
+        cube("Street lamp glow",(x,-4,4.0),(.38,.32,.12),gold,.05)
     # Surrounding city blocks, windows and glowing signs
     for i in range(24):
         x=random.choice([-1,1])*random.uniform(8,34); y=random.uniform(-25,28)
@@ -98,8 +120,8 @@ def main():
     txt("TARGET SIGNAL  :  LOCKED",(4,-7,4.8),.32,gold)
     # Render settings
     s=bpy.context.scene; s.frame_start=1; s.frame_end=360; s.render.fps=24
-    s.render.resolution_x=1280; s.render.resolution_y=720; s.render.resolution_percentage=50
-    s.render.engine="CYCLES"; s.cycles.samples=8
+    s.render.resolution_x=1280; s.render.resolution_y=720; s.render.resolution_percentage=100
+    s.render.engine="CYCLES"; s.cycles.samples=32
     s.world.color=(.012,.018,.035)
     s.view_settings.view_transform="AgX"
     s.render.image_settings.file_format="PNG"
