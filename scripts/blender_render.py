@@ -39,7 +39,14 @@ def main():
     scene = bpy.context.scene
     # EEVEE Next avoids the unstable Cycles CPU kernel/BVH path observed on the hosted runner.
     # It is deterministic enough for this stylized architectural sequence and much faster.
-    scene.render.engine = "BLENDER_EEVEE"
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "MATERIAL"
+    scene.display.shading.show_shadows = True
+    scene.display.shading.show_cavity = True
+    scene.display.shading.cavity_type = "BOTH"
+    scene.display.shading.curvature_ridge_factor = 1.2
+    scene.display.shading.curvature_valley_factor = 1.0
     scene.render.resolution_percentage = args.resolution
     scene.render.image_settings.file_format = "PNG"
 
