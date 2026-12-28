@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SYNA Tugu Cinematic</title>
-<link rel="stylesheet" href="vendor/leaflet/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="vendor/gsap/dist/gsap.min.js"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#030916;color:#eef8ff;font-family:Arial,sans-serif}
@@ -36,7 +37,7 @@ h1{font-size:76px;line-height:.98;margin:14px 0 12px;letter-spacing:2px}
 import * as THREE from "three";
 const gsap = window.gsap;
 import { loadRocketboxAvatar } from "./vendor/rocketbox-loader.js";
-import L from "./vendor/leaflet/dist/leaflet-src.esm.js";
+const L = window.L;
 const canvas=document.querySelector("#three");
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(1);renderer.setSize(1280,720);renderer.outputColorSpace=THREE.SRGBColorSpace;
