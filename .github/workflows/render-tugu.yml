@@ -1,4 +1,5 @@
 name: SYNA Full Stack Cinematic Render
+# Stable Eevee Next rendering profile
 on:
   workflow_dispatch:
   push:
