@@ -1,5 +1,5 @@
 name: SYNA Full Stack Cinematic Render
-# Single active job; Blender Workbench via Mesa EGL
+# Single active job; deterministic vendored HyperFrames composition
 on:
   workflow_dispatch:
   push:
