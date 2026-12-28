@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-28",
+  "project": "SYNA AI Studio",
+  "policy": {
+    "defaultBudgetIdr": 0,
+    "requirePreflight": true,
+    "requireExplicitSpendApproval": true,
+    "maxConcurrentJobs": 1,
+    "neverCommitModelWeights": true,
+    "neverPublishWithoutHumanApproval": true,
+    "unknownAvailability": "block"
+  },
+  "capabilities": {
+    "textToVideo": {
+      "taskType": "t2v",
+      "researchCandidates": [
+        {
+          "provider": "Wan",
+          "model": "Wan2.2",
+          "repo": "https://github.com/Wan-Video/Wan2.2",
+          "status": "research_only",
+          "localRuntime": "dedicated_gpu_worker"
+        },
+        {
+          "provider": "Lightricks",
+          "model": "LTX-2.5",
+          "repo": "https://github.com/Lightricks/LTX-2",
+          "status": "research_only",
+          "localRuntime": "dedicated_gpu_worker",
+          "licenseReview": "required"
+        },
+        {
+          "provider": "Tencent",
+          "model": "HunyuanVideo",
+          "repo": "https://github.com/Tencent-Hunyuan/HunyuanVideo",
+          "status": "research_only",
+          "localRuntime": "dedicated_gpu_worker"
+        }
+      ]
+    },
+    "imageToVideo": {
+      "taskType": "i2v",
+      "researchCandidates": [
+        {
+          "provider": "Wan",
+          "model": "Wan2.2 I2V",
+          "repo": "https://github.com/Wan-Video/Wan2.2",
+          "status": "research_only",
+          "localRuntime": "dedicated_gpu_worker"
+        },
+        {
+          "provider": "Lightricks",
+          "model": "LTX-2.5",
+          "repo": "https://github.com/Lightricks/LTX-2",
+          "status": "research_only",
+          "localRuntime": "dedicated_gpu_worker",
+          "licenseReview": "required"
+        },
+        {
+          "provider": "Tencent",
+          "model": "HunyuanVideo I2V",
+          "repo": "https://github.com/Tencent-Hunyuan/HunyuanVideo",
+          "status": "research_only",
+          "localRuntime": "dedicated_gpu_worker"
+        }
+      ]
+    },
+    "videoToVideo": {
+      "taskType": "v2v",
+      "researchCandidates": [
+        {
+          "provider": "Tongyi Lab",
+          "model": "VACE",
+          "repo": "https://github.com/ali-vilab/VACE",
+          "status": "research_only",
+          "licenseReview": "per_checkpoint"
+        },
+        {
+          "provider": "Wan",
+          "model": "Wan VACE",
+          "repo": "https://github.com/ali-vilab/VACE",
+          "status": "research_only",
+          "licenseReview": "per_checkpoint"
+        },
+        {
+          "provider": "Lightricks",
+          "model": "LTX-2.5 editing",
+          "repo": "https://github.com/Lightricks/LTX-2",
+          "status": "research_only",
+          "licenseReview": "required"
+        }
+      ]
+    },
+    "imageTo3D": {
+      "taskType": "i2mesh",
+      "researchCandidates": [
+        {
+          "provider": "Tencent",
+          "model": "Hunyuan3D-2.1",
+          "repo": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+          "status": "research_only",
+          "output": [
+            "mesh",
+            "pbr_textures"
+          ]
+        },
+        {
+          "provider": "Microsoft",
+          "model": "TRELLIS.2",
+          "repo": "https://github.com/microsoft/TRELLIS.2",
+          "status": "research_only",
+          "output": [
+            "textured_mesh",
+            "pbr_materials"
+          ]
+        },
+        {
+          "provider": "VAST AI Research",
+          "model": "TripoSR",
+          "repo": "https://github.com/VAST-AI-Research/TripoSR",
+          "status": "research_only",
+          "output": [
+            "mesh"
+          ],
+          "codeLicense": "MIT"
+        }
+      ]
+    }
+  },
+  "existingFinishing": {
+    "status": "present_in_repository",
+    "tools": [
+      "Blender",
+      "Three.js",
+      "GSAP",
+      "Leaflet",
+      "OpenStreetMap",
+      "Remotion",
+      "FFmpeg",
+      "FFprobe",
+      "eSpeak NG",
+      "Whisper",
+      "n8n",
+      "GitHub Actions"
+    ]
+  },
+  "qualityControlCandidates": [
+    {
+      "tool": "PySceneDetect",
+      "repo": "https://github.com/Breakthrough/PySceneDetect",
+      "status": "research_only",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "tool": "MoviePy",
+      "repo": "https://github.com/Zulko/moviepy",
+      "status": "research_only",
+      "license": "MIT"
+    }
+  ],
+  "chatgptIntegrations": {
+    "picsart": {
+      "skill": "generate-media",
+      "status": "installed",
+      "costPolicy": "credit_quote_and_explicit_approval_required"
+    },
+    "runway": {
+      "skill": "runway",
+      "status": "installed",
+      "lastKnownVideoGenerationAccess": "not_available_in_connected_workspace",
+      "recheckBeforeUse": true
+    }
+  }
+}
