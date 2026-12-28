@@ -48,7 +48,7 @@ ring.rotation.x=Math.PI/2;ring.position.set(0,-.85,0);scene.add(ring);
 const points=new THREE.Group();scene.add(points);
 for(let i=0;i<80;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,6,6),new THREE.MeshBasicMaterial({color:0x49dff5}));m.position.set((Math.random()-.5)*8,(Math.random()-.5)*3,(Math.random()-.5)*4);points.add(m);}
 let avatar=null;
-try{avatar=await loadRocketboxAvatar("../assets/rocketbox-compatible-explorer.fbx",{scale:.012});avatar.position.set(1.45,-1.18,.1);avatar.rotation.y=-.25;scene.add(avatar);window.__synaAvatarLoaded=true;}catch(e){console.error("FBX avatar load failed",e);throw e;}
+try{avatar=await loadRocketboxAvatar("../assets/rocketbox-compatible-explorer.fbx",{scale:.8});avatar.position.set(1.45,-1.18,.1);avatar.rotation.y=-.25;scene.add(avatar);window.__synaAvatarLoaded=true;}catch(e){console.error("FBX avatar load failed",e);throw e;}
 const map=L.map("map",{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([-7.7829,110.3671],14);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
 L.marker([-7.7829,110.3671]).addTo(map).bindTooltip("Tugu Yogyakarta",{permanent:true,direction:"top"});
@@ -65,6 +65,7 @@ tl.to(ring.rotation,{z:Math.PI*2,duration:15,ease:"none"},0);
 tl.to(points.rotation,{y:Math.PI*2,duration:15,ease:"none"},0);
 tl.to(avatar.rotation,{y:.35,duration:5,yoyo:true,repeat:1,ease:"sine.inOut"},4);
 tl.to("#title",{scale:1.025,duration:3,yoyo:true,repeat:1,ease:"sine.inOut"},8);
+tl.eventCallback("onUpdate",()=>renderer.render(scene,camera));
 window.__timelines.main=tl;
 window.__synaRenderFrame=(frame)=>{tl.time(frame/24,false);renderer.render(scene,camera);};
 window.__synaRenderFrame(0);
