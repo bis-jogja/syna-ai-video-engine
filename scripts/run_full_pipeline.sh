@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 export PYTHONPATH="/tmp/blender-python-modules:${PYTHONPATH:-}"
-mkdir -p renders assets video-project/assets video-project/vendor public transcripts
+mkdir -p renders assets video-project/assets public transcripts
 : > renders/stage-success.txt
 # 1. Export original FBX proxy; existing Rocketbox-compatible loader consumes it in Three.js.
 blender --background --python scripts/create_avatar.py
@@ -19,9 +19,7 @@ espeak-ng -v id -s 145 -p 43 -w assets/narration.wav "Yogyakarta. Di jantung kot
 test -s transcripts/narration.srt
 echo "espeak-ng-and-whisper:ok" >> renders/stage-success.txt
 # 4. Vendor browser libraries inside the HyperFrames project so paths stay within the project root.
-cp -a node_modules/three video-project/vendor/three
-cp -a node_modules/gsap video-project/vendor/gsap
-cp src/avatars/rocketbox-loader.js video-project/vendor/rocketbox-loader.js
+cp src/avatars/rocketbox-loader.js video-project/assets/rocketbox-loader.js
 # HyperFrames uses Leaflet/OSM, Three.js FBXLoader and GSAP in the actual browser composition.
 npx hyperframes lint video-project
 npx hyperframes render -c video-project/index.html -o renders/hyperframes.mp4 --fps 24 --quality draft
