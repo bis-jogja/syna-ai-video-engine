@@ -1,10 +1,16 @@
-name: SYNA Full Stack Cinematic Render
-# Single active job; rerun after subtitle pipeline fix (v2)
+name: SYNA Cinematic Production Render
 on:
   workflow_dispatch:
   push:
     paths:
       - ".github/workflows/render-tugu.yml"
+      - "scripts/**"
+      - "src/**"
+      - "video-project/**"
+      - "package.json"
+      - "package-lock.json"
+      - "config/**"
+      - "docs/**"
 permissions:
   contents: read
   actions: read
@@ -21,7 +27,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install system render, audio and map dependencies
+          cache: npm
+      - name: Install render dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev libegl1 libgl1-mesa-dri
@@ -31,7 +38,7 @@ jobs:
           espeak-ng --voices=id
       - name: Install JavaScript render stack
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           node scripts/stack_smoke.mjs
       - name: Prepare HyperFrames browser
         run: npx hyperframes browser ensure
@@ -45,16 +52,17 @@ jobs:
           .venv-whisper/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
           .venv-whisper/bin/pip install --no-deps openai-whisper
           .venv-whisper/bin/pip install numba tiktoken more-itertools tqdm numpy
-      - name: Run single sequential full-stack render
+      - name: Run single sequential production render
         run: bash scripts/run_full_pipeline.sh
-      - name: Upload verified MP4 and pipeline evidence
+      - name: Upload production MP4 and evidence
         uses: actions/upload-artifact@v4
         with:
-          name: SYNA-Full-Stack-15s
+          name: SYNA-Cinematic-Production
           path: |
             renders/SYNA-Tugu-Full-Stack-15s.mp4
             renders/pipeline_manifest.json
             renders/ffprobe.json
             renders/stage-success.txt
+            renders/blender-scene-probe.json
           if-no-files-found: error
           retention-days: 7
