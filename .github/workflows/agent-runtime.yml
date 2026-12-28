@@ -4,11 +4,13 @@ on:
     paths:
       - "agents/**"
       - "tests/test_agent_runtime.py"
+      - "tests/test_agent_state.py"
       - ".github/workflows/agent-runtime.yml"
   pull_request:
     paths:
       - "agents/**"
       - "tests/test_agent_runtime.py"
+      - "tests/test_agent_state.py"
       - ".github/workflows/agent-runtime.yml"
   workflow_dispatch:
 permissions:
@@ -23,7 +25,9 @@ jobs:
           python-version: "3.12"
       - name: Validate registry
         run: python agents/runtime.py validate
-      - name: Test orchestration planner
+      - name: Test orchestration planner and state store
         run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Build sample production plan
-        run: python agents/runtime.py plan --brief "SYNA agent control-plane smoke test" --output /tmp/syna-agent-plan.json
+        run: |
+          mkdir -p .tmp
+          python agents/runtime.py plan --brief "SYNA agent control-plane smoke test" --output .tmp/syna-agent-plan.json
