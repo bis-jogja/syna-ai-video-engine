@@ -33,11 +33,16 @@ jobs:
           node scripts/stack_smoke.mjs
       - name: Prepare HyperFrames browser
         run: npx hyperframes browser ensure
-      - name: Install free local Whisper transcription
+      - name: Prepare Blender Python FBX exporter dependency
+        run: |
+          python3 -m pip install --target /tmp/blender-python-modules --only-binary=:all: --python-version 310 --implementation cp --abi cp310 --platform manylinux_2_17_x86_64 numpy==1.26.4
+      - name: Install CPU-only Whisper transcription
         run: |
           python3 -m venv --system-site-packages .venv-whisper
           .venv-whisper/bin/pip install --upgrade pip
-          .venv-whisper/bin/pip install openai-whisper
+          .venv-whisper/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
+          .venv-whisper/bin/pip install --no-deps openai-whisper
+          .venv-whisper/bin/pip install numba tiktoken more-itertools tqdm numpy
       - name: Run single sequential full-stack render
         run: bash scripts/run_full_pipeline.sh
       - name: Upload verified MP4 and pipeline evidence
