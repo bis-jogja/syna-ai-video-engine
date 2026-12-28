@@ -9,7 +9,6 @@
 #root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#030916}
 #plate{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shade{position:absolute;inset:0;background:linear-gradient(90deg,#020713b8 0%,#02071344 48%,transparent 82%),linear-gradient(0deg,#020713aa,transparent 45%)}
-#three{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .hud{position:absolute;left:112px;bottom:126px;z-index:5;text-shadow:0 4px 24px #000}
 .kicker{font-size:24px;letter-spacing:9px;color:#43dff5;font-weight:bold}
 h1{font-size:112px;line-height:.94;margin:22px 0 18px;letter-spacing:1px}
@@ -22,7 +21,7 @@ h1{font-size:112px;line-height:.94;margin:22px 0 18px;letter-spacing:1px}
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
 <video id="plate" class="clip" src="assets/blender-tugu.mp4" muted playsinline preload="auto" data-start="0" data-duration="15" data-track-index="0"></video>
-<div id="shade"></div><canvas id="three"></canvas>
+<div id="shade"></div>
 <div id="status">SYNA CINEMATIC UNIT / YOGYAKARTA</div>
 <div class="hud"><div class="kicker" id="kicker">CENTRAL JAVA • INDONESIA</div><h1 id="title">TUGU<br>YOGYAKARTA</h1><div class="sub" id="subtitle">A CITY. A STORY. A LIVING LANDMARK.</div></div>
 <div id="rule"></div><div class="corner" id="corner">LOCATION / 07°46′S 110°22′E<br>SYNA ORIGINAL FILM</div>
@@ -30,13 +29,13 @@ h1{font-size:112px;line-height:.94;margin:22px 0 18px;letter-spacing:1px}
 <script>
 const tl=gsap.timeline({paused:true});
 tl.fromTo("#status",{opacity:0,y:-18},{opacity:1,y:0,duration:.8},0);
-tl.fromTo("#kicker",{opacity:0,y:25},{opacity:1,y:0,duration:.7},{},.5);
+tl.fromTo("#kicker",{opacity:0,y:25},{opacity:1,y:0,duration:.7},.5);
 tl.fromTo("#title",{opacity:0,y:90,filter:"blur(16px)"},{opacity:1,y:0,filter:"blur(0px)",duration:1.25,ease:"power3.out"},.9);
 tl.fromTo("#subtitle",{opacity:0,y:24},{opacity:1,y:0,duration:.8},2);
 tl.fromTo("#rule",{scaleX:0,transformOrigin:"left"},{scaleX:1,duration:1,ease:"power2.out"},2.1);
 tl.fromTo("#corner",{opacity:0,x:24},{opacity:1,x:0,duration:.7},4);
 window.__timelines={main:tl};
-window.__synaRenderFrame=(frame)=>{const t=frame/24;tl.time(t,false);const v=document.querySelector("#plate");if(v&&v.readyState>=2){try{v.currentTime=t;}catch(e){}}};
+window.__synaRenderFrame=(frame)=>{tl.time(frame/24,false);};
 window.__synaRenderFrame(0);
 </script>
 </body></html>
