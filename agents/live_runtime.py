@@ -23,6 +23,33 @@ from agents.state import StateStore  # noqa: E402
 from agents.repo_context import build_repository_context  # noqa: E402
 
 PILOT_ALLOWLIST = {"ai-executive-director"}
+DIRECTOR_OUTPUT_FIELDS = {
+    "project_understanding", "repository_facts", "agent_registry_assessment",
+    "pipeline_assessment", "technical_priorities", "phased_roadmap",
+    "risks_and_unknowns", "evidence", "approval_required",
+}
+
+
+def validate_director_output(payload: object) -> dict:
+    if not isinstance(payload, dict):
+        raise ValueError("Executive Director output must be a JSON object.")
+    missing = DIRECTOR_OUTPUT_FIELDS - set(payload)
+    if missing:
+        raise ValueError("Executive Director output is missing required fields.")
+    for field in ("project_understanding", "repository_facts",
+                  "agent_registry_assessment", "pipeline_assessment"):
+        if not isinstance(payload[field], dict):
+            raise ValueError(f"Executive Director field {field} must be an object.")
+    for field in ("technical_priorities", "phased_roadmap",
+                  "risks_and_unknowns", "evidence"):
+        if not isinstance(payload[field], list):
+            raise ValueError(f"Executive Director field {field} must be an array.")
+    if not isinstance(payload["approval_required"], (dict, bool)):
+        raise ValueError("Executive Director approval_required must be an object or boolean.")
+    for item in payload["evidence"]:
+        if not isinstance(item, dict) or not str(item.get("file_path", "")).strip() or not str(item.get("finding", "")).strip():
+            raise ValueError("Every evidence item must include file_path and finding.")
+    return payload
 DATABASE = ROOT / ".tmp" / "syna-agent-runtime.sqlite3"
 
 
@@ -93,21 +120,9 @@ def run_one(agent_id: str, brief: str, output_path: Path) -> dict:
 
         try:
             parsed = json.loads(response)
-            if not isinstance(parsed, dict):
-                raise ValueError("Model JSON response must be an object.")
-            result_payload = parsed
         except json.JSONDecodeError:
-            result_payload = {
-                "project_understanding": response,
-                "repository_facts": [],
-                "agent_registry_assessment": {},
-                "pipeline_assessment": {},
-                "technical_priorities": [],
-                "phased_roadmap": [],
-                "risks_and_unknowns": ["Model response was not valid JSON; human review required."],
-                "evidence": [],
-                "approval_required": True,
-            }
+            raise ValueError("Executive Director returned invalid JSON; task rejected.") from None
+        result_payload = validate_director_output(parsed)
 
         report = {
             "schema_version": "1.0.0",
