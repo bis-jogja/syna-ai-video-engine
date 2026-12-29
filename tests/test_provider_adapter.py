@@ -1,9 +1,12 @@
 import os
+import io
+import urllib.error
 import unittest
 from unittest.mock import patch
 
 from agents.providers.openai_compatible import (
-    ProviderConfig, ProviderNotConfigured, provider_status,
+    OpenAICompatibleProvider, ProviderConfig, ProviderNotConfigured,
+    ProviderRequestError, provider_status,
 )
 
 
@@ -35,6 +38,52 @@ class ProviderConfigTests(unittest.TestCase):
         self.assertTrue(status["configured"])
         self.assertTrue(status["api_key_present"])
         self.assertNotIn("do-not-leak-this", str(status))
+
+
+    def test_retries_transient_503_once_then_succeeds(self):
+        config = ProviderConfig(
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+            model="gemini-helium",
+            api_key="test-key",
+            timeout_seconds=30,
+            max_attempts=3,
+        )
+
+        class FakeResponse:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return b'{"choices":[{"message":{"content":"ok"}}]}'
+
+        error = urllib.error.HTTPError(
+            "https://example.invalid", 503, "Unavailable", {}, io.BytesIO(b"")
+        )
+        with patch("urllib.request.urlopen", side_effect=[error, FakeResponse()]) as request, \
+             patch("agents.providers.openai_compatible.time.sleep") as sleep:
+            result = OpenAICompatibleProvider(config).chat(system="s", user="u")
+        self.assertEqual(result, "ok")
+        self.assertEqual(request.call_count, 2)
+        sleep.assert_called_once_with(2)
+
+    def test_does_not_retry_non_transient_401(self):
+        config = ProviderConfig(
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+            model="gemini-helium",
+            api_key="test-key",
+            timeout_seconds=30,
+            max_attempts=3,
+        )
+        error = urllib.error.HTTPError(
+            "https://example.invalid", 401, "Unauthorized", {}, io.BytesIO(b"")
+        )
+        with patch("urllib.request.urlopen", side_effect=error) as request, \
+             patch("agents.providers.openai_compatible.time.sleep") as sleep:
+            with self.assertRaises(ProviderRequestError):
+                OpenAICompatibleProvider(config).chat(system="s", user="u")
+        self.assertEqual(request.call_count, 1)
+        sleep.assert_not_called()
 
 
 if __name__ == "__main__":
