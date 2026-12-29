@@ -9,7 +9,7 @@ from scripts.verify_delivery import VIDEO_NAME, verify_delivery
 class DeliveryVerifierTests(unittest.TestCase):
     def prepare_fixture(self, root: Path, include_audio=True):
         (root / VIDEO_NAME).write_bytes(b"x" * 1_100_000)
-        (root / "contact_sheet.jpg").write_bytes(b"\\xff\\xd8\\xff" + b"x" * 200)
+        (root / "contact_sheet.jpg").write_bytes(b"\xff\xd8\xff" + b"x" * 200)
         streams = [{"codec_name": "h264", "width": 1920, "height": 1080}]
         if include_audio:
             streams.append({"codec_name": "aac"})
@@ -24,7 +24,7 @@ class DeliveryVerifierTests(unittest.TestCase):
             "remotion-master:ok",
             "ffmpeg-audio-subtitle-encode-and-1080p-qc:ok",
         ]
-        (root / "stage-success.txt").write_text("\\n".join(stages) + "\\n", encoding="utf-8")
+        (root / "stage-success.txt").write_text("\n".join(stages) + "\n", encoding="utf-8")
 
     def test_valid_delivery_creates_all_five_contract_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
