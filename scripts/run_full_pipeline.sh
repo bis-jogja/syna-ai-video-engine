@@ -64,3 +64,10 @@ h=hashlib.sha256(open(p,"rb").read()).hexdigest()
 stages=[x.strip() for x in open("renders/stage-success.txt") if x.strip()]
 json.dump({"pipeline":"SYNA production pipeline","technical_status":"pass","visual_status":"requires_human_review","stages":stages,"output":{"path":p,"bytes":os.path.getsize(p),"sha256":h}},open("renders/pipeline_manifest.json","w"),indent=2)
 PY
+
+# Build a five-frame contact sheet from the final master.
+ffmpeg -y -i renders/SYNA-Tugu-Full-Stack-15s.mp4 \
+  -vf "fps=1/3,scale=480:-1,tile=5x1" -frames:v 1 renders/contact_sheet.jpg
+
+# Generate and enforce the five-artifact delivery contract.
+python3 scripts/verify_delivery.py --output-dir renders
