@@ -1,0 +1,61 @@
+name: SYNA Live Agent Pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: "Brief for the single AI Executive Director pilot agent"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: syna-live-agent-pilot
+  cancel-in-progress: false
+
+jobs:
+  run-one-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      SYNA_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+      SYNA_LLM_MODEL: gemini-helium
+      SYNA_LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify secret is present without printing it
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Missing repository secret GEMINI_API_KEY."
+            exit 1
+          fi
+          echo "Gemini secret is present."
+
+      - name: Run exactly one AI Executive Director agent
+        env:
+          PILOT_BRIEF: ${{ inputs.brief }}
+        run: |
+          python agents/live_runtime.py \
+            --agent-id ai-executive-director \
+            --brief "$PILOT_BRIEF" \
+            --output .tmp/pilot-agent-report.json
+
+      - name: Upload pilot report
+        uses: actions/upload-artifact@v4
+        with:
+          name: syna-executive-director-pilot-report
+          path: .tmp/pilot-agent-report.json
+          if-no-files-found: error
+          retention-days: 7
