@@ -6,12 +6,16 @@ on:
       - "tests/test_agent_runtime.py"
       - "tests/test_agent_state.py"
       - "tests/test_provider_adapter.py"
+      - "tests/test_live_runtime.py"
+      - "tests/test_repo_context.py"
       - ".github/workflows/agent-runtime.yml"
   pull_request:
     paths:
       - "agents/**"
       - "tests/test_agent_runtime.py"
       - "tests/test_agent_state.py"
+      - "tests/test_live_runtime.py"
+      - "tests/test_repo_context.py"
       - ".github/workflows/agent-runtime.yml"
   workflow_dispatch:
 permissions:

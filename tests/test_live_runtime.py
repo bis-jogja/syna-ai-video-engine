@@ -8,10 +8,13 @@ from agents import live_runtime
 
 
 class FakeProvider:
+    last_user = ""
+
     def __init__(self, config):
         self.config = config
 
     def chat(self, **kwargs):
+        FakeProvider.last_user = kwargs.get("user", "")
         return json.dumps({
             "project_understanding": "Test project",
             "priorities": ["Validate pilot"],
@@ -44,6 +47,10 @@ class LiveRuntimeTests(unittest.TestCase):
             saved = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(saved["model"], "gemini-helium")
             self.assertEqual(saved["agent_id"], "ai-executive-director")
+            self.assertEqual(saved["repository_context"]["agent_profiles_included"], 35)
+            self.assertEqual(saved["repository_context"]["pipeline_stages_included"], 7)
+            self.assertIn("READ-ONLY REPOSITORY SNAPSHOT", FakeProvider.last_user)
+            self.assertIn("ai-executive-director", FakeProvider.last_user)
 
     def test_rejects_wrong_model(self):
         env = {
