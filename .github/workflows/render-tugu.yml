@@ -1,16 +1,6 @@
 name: SYNA Cinematic Production Render
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - ".github/workflows/render-tugu.yml"
-      - "scripts/**"
-      - "src/**"
-      - "video-project/**"
-      - "package.json"
-      - "package-lock.json"
-      - "config/**"
-      - "docs/**"
 permissions:
   contents: read
   actions: read
