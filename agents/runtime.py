@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""SYNA AI Studio: deterministic agent registry validator and production planner.
+"""SYNA deterministic registry validator and production planner.
 
-This module deliberately does not pretend that role definitions are live AI agents.
-It validates the registry and emits auditable task packets. Model execution is a
-separate adapter that must be configured and tested before any agent is enabled.
+The manifest is the single source of truth for agent roles and pipeline DAG.
+This module never dispatches agents or performs model/render calls.
 """
 from __future__ import annotations
 
@@ -16,24 +15,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "agents" / "manifest.json"
 
-PIPELINE = [
-    {"id": "executive", "name": "Brief and creative lock", "agents": ["ai-executive-director", "creative-director", "technical-researcher"], "depends_on": []},
-    {"id": "planning", "name": "Production plan and storyboard", "agents": ["production-planner", "cinematic-storytelling", "storyboard-artist"], "depends_on": ["executive"]},
-    {"id": "engineering", "name": "Pipeline and asset preparation", "agents": ["senior-fullstack-engineer", "python-automation-engineer", "api-integration-specialist", "github-devops-engineer", "workflow-orchestrator", "database-architect"], "depends_on": ["planning"]},
-    {"id": "visual", "name": "Visual production and CGI", "agents": ["cinematography-master", "lighting-director", "camera-motion-specialist", "photorealism-specialist", "environment-art-director", "character-animation-director", "blender-3d-specialist", "threejs-webgl-engineer", "procedural-world-builder", "vfx-simulation-engineer", "shader-material-specialist"], "depends_on": ["engineering"]},
-    {"id": "postproduction", "name": "Edit, grade, and render", "agents": ["remotion-video-engineer", "ffmpeg-master", "cinematic-video-editor", "color-grading-specialist", "render-optimization-engineer"], "depends_on": ["visual"]},
-    {"id": "audio", "name": "Voice and sound master", "agents": ["sound-design-engineer", "voiceover-specialist", "audio-mastering-engineer"], "depends_on": ["planning"]},
-    {"id": "quality", "name": "Automated and cinematic QC", "agents": ["cinematic-quality-inspector", "automated-testing-engineer", "self-healing-debugger", "pipeline-performance-optimizer"], "depends_on": ["postproduction", "audio"]},
-]
 
 def load_manifest():
     return json.loads(MANIFEST.read_text(encoding="utf-8"))
 
-def validate():
+
+def load_pipeline():
     data = load_manifest()
+    pipeline = data.get("pipeline_dag")
+    if not isinstance(pipeline, list):
+        raise ValueError("Manifest must define pipeline_dag as a list.")
+    return pipeline
+
+
+PIPELINE = load_pipeline()
+
+
+def validate_data(data):
+    errors = []
     agents = data.get("agents", [])
     ids = [a.get("id") for a in agents]
-    errors = []
     if len(ids) != 35:
         errors.append(f"Expected 35 agent profiles, found {len(ids)}")
     if len(ids) != len(set(ids)):
@@ -43,19 +44,60 @@ def validate():
         errors.append("Department membership does not match agent registry")
     if any(a.get("enabled") is not False for a in agents):
         errors.append("Agents must remain disabled until runtime/provider/tool tests pass")
-    known = set(ids)
-    for stage in PIPELINE:
-        missing = set(stage["agents"]) - known
+
+    stages = data.get("pipeline_dag", [])
+    stage_ids = [stage.get("id") for stage in stages]
+    if not stages or len(stage_ids) != len(set(stage_ids)):
+        errors.append("Pipeline must contain uniquely named stages")
+    known_stages = set(stage_ids)
+    assigned_agents = []
+    for stage in stages:
+        missing = set(stage.get("agents", [])) - set(ids)
         if missing:
-            errors.append(f"Unknown agent IDs in stage {stage['id']}: {sorted(missing)}")
+            errors.append(f"Unknown agent IDs in stage {stage.get('id')}: {sorted(missing)}")
+        assigned_agents.extend(stage.get("agents", []))
+        unknown_dependencies = set(stage.get("depends_on", [])) - known_stages
+        if unknown_dependencies:
+            errors.append(f"Unknown dependencies in stage {stage.get('id')}: {sorted(unknown_dependencies)}")
+        if stage.get("id") in stage.get("depends_on", []):
+            errors.append(f"Stage {stage.get('id')} cannot depend on itself")
+    if len(assigned_agents) != len(set(assigned_agents)):
+        errors.append("An agent is assigned to more than one pipeline stage")
+    if set(assigned_agents) != set(ids):
+        errors.append("Pipeline stage membership must cover every registered agent exactly once")
+
+    flow = data.get("orchestration", {}).get("flow", [])
+    if flow != stage_ids:
+        errors.append("orchestration.flow must match pipeline_dag stage order")
+
+    # Kahn topological check detects dependency cycles without imposing serial execution.
+    remaining = {stage["id"]: set(stage.get("depends_on", [])) for stage in stages}
+    completed = set()
+    while remaining:
+        ready = {name for name, deps in remaining.items() if deps <= completed}
+        if not ready:
+            errors.append("Pipeline dependency graph contains a cycle")
+            break
+        completed.update(ready)
+        for name in ready:
+            remaining.pop(name)
+
     if errors:
         return False, errors
-    return True, [f"Validated {len(ids)} unique agent profiles across {len(data['departments'])} departments",
-                  "All agents safely disabled pending runtime, model, and tool integration",
-                  f"Pipeline DAG contains {len(PIPELINE)} stages"]
+    return True, [
+        f"Validated {len(ids)} unique agent profiles across {len(data['departments'])} departments",
+        "All agents safely disabled pending runtime, model, and tool integration",
+        f"Manifest defines {len(stages)} valid DAG stages covering all agents exactly once",
+    ]
+
+
+def validate():
+    return validate_data(load_manifest())
+
 
 def build_plan(brief: str):
     data = load_manifest()
+    pipeline = data["pipeline_dag"]
     return {
         "schema_version": "1.0.0",
         "project": data["project"],
@@ -73,12 +115,14 @@ def build_plan(brief: str):
                      "input": {"brief": brief, "stage": stage["id"]},
                      "expected_output": "structured_json_with_evidence"}
                     for agent_id in stage["agents"]
-                ]
-            } for stage in PIPELINE
+                ],
+            }
+            for stage in pipeline
         ],
         "approval_gates": data["orchestration"]["approval_gates"],
         "final_delivery_contract": data["orchestration"]["final_delivery_contract"],
     }
+
 
 def main():
     parser = argparse.ArgumentParser(description="SYNA AI Studio agent control plane")
@@ -106,6 +150,7 @@ def main():
     print(f"Stages: {len(result['stages'])}; tasks: {sum(len(s['tasks']) for s in result['stages'])}")
     print("Execution: plan_only (no agent model has been invoked)")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

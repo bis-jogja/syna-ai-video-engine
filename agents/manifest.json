@@ -13,6 +13,7 @@
     "executive_owner": "ai-executive-director",
     "flow": [
       "executive",
+      "planning",
       "engineering",
       "visual",
       "postproduction",
@@ -468,6 +469,105 @@
         "agent_runtime",
         "tool_permissions",
         "task_contract"
+      ]
+    }
+  ],
+  "pipeline_dag": [
+    {
+      "id": "executive",
+      "name": "Brief and creative lock",
+      "agents": [
+        "ai-executive-director",
+        "creative-director",
+        "technical-researcher"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "planning",
+      "name": "Production plan and storyboard",
+      "agents": [
+        "production-planner",
+        "cinematic-storytelling",
+        "storyboard-artist"
+      ],
+      "depends_on": [
+        "executive"
+      ]
+    },
+    {
+      "id": "engineering",
+      "name": "Pipeline and asset preparation",
+      "agents": [
+        "senior-fullstack-engineer",
+        "python-automation-engineer",
+        "api-integration-specialist",
+        "github-devops-engineer",
+        "workflow-orchestrator",
+        "database-architect"
+      ],
+      "depends_on": [
+        "planning"
+      ]
+    },
+    {
+      "id": "visual",
+      "name": "Visual production and CGI",
+      "agents": [
+        "cinematography-master",
+        "lighting-director",
+        "camera-motion-specialist",
+        "photorealism-specialist",
+        "environment-art-director",
+        "character-animation-director",
+        "blender-3d-specialist",
+        "threejs-webgl-engineer",
+        "procedural-world-builder",
+        "vfx-simulation-engineer",
+        "shader-material-specialist"
+      ],
+      "depends_on": [
+        "engineering"
+      ]
+    },
+    {
+      "id": "postproduction",
+      "name": "Edit, grade, and render",
+      "agents": [
+        "remotion-video-engineer",
+        "ffmpeg-master",
+        "cinematic-video-editor",
+        "color-grading-specialist",
+        "render-optimization-engineer"
+      ],
+      "depends_on": [
+        "visual"
+      ]
+    },
+    {
+      "id": "audio",
+      "name": "Voice and sound master",
+      "agents": [
+        "sound-design-engineer",
+        "voiceover-specialist",
+        "audio-mastering-engineer"
+      ],
+      "depends_on": [
+        "planning"
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "Automated and cinematic QC",
+      "agents": [
+        "cinematic-quality-inspector",
+        "automated-testing-engineer",
+        "self-healing-debugger",
+        "pipeline-performance-optimizer"
+      ],
+      "depends_on": [
+        "postproduction",
+        "audio"
       ]
     }
   ]
