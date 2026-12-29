@@ -105,9 +105,14 @@ def run_one(agent_id: str, brief: str, output_path: Path) -> dict:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         store.transition_task(task_id, "succeeded", output=report)
+        try:
+            artifact_uri = str(output_path.resolve().relative_to(ROOT))
+        except ValueError:
+            # Unit tests may write reports to an isolated temporary directory.
+            artifact_uri = str(output_path.resolve())
         store.add_artifact(
             "report-" + task_id, project_id, "agent_report",
-            str(output_path.relative_to(ROOT)),
+            artifact_uri,
             {"model": "gemini-helium", "agent_id": agent_id}, task_id,
         )
         return report
