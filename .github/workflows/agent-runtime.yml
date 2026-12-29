@@ -5,6 +5,7 @@ on:
       - "agents/**"
       - "tests/test_agent_runtime.py"
       - "tests/test_agent_state.py"
+      - "tests/test_provider_adapter.py"
       - ".github/workflows/agent-runtime.yml"
   pull_request:
     paths:
