@@ -33,7 +33,7 @@ class ProviderConfig:
     model: str
     api_key: str | None = None
     timeout_seconds: int = 240
-    max_attempts: int = 3
+    max_attempts: int = 4
 
     @classmethod
     def from_env(cls) -> "ProviderConfig":
@@ -87,6 +87,7 @@ class OpenAICompatibleProvider:
             method="POST",
         )
         retryable_statuses = {429, 500, 502, 503, 504}
+        backoff_seconds = (5, 10, 20)
         for attempt in range(self.config.max_attempts):
             try:
                 with urllib.request.urlopen(
@@ -100,12 +101,13 @@ class OpenAICompatibleProvider:
                 exc.close()
                 if status not in retryable_statuses or attempt + 1 >= self.config.max_attempts:
                     raise ProviderRequestError(
-                        f"Provider returned HTTP {status}; response body suppressed."
+                        f"Provider returned HTTP {status} after {attempt + 1} attempt(s); "
+                        "response body suppressed."
                     ) from None
                 try:
-                    delay = min(max(float(retry_after), 0.0), 10.0) if retry_after else 2 ** (attempt + 1)
+                    delay = min(max(float(retry_after), 0.0), 30.0) if retry_after else backoff_seconds[min(attempt, len(backoff_seconds) - 1)]
                 except ValueError:
-                    delay = 2 ** (attempt + 1)
+                    delay = backoff_seconds[min(attempt, len(backoff_seconds) - 1)]
                 time.sleep(delay)
             except urllib.error.URLError as exc:
                 raise ProviderRequestError(
