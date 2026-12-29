@@ -19,11 +19,6 @@ jobs:
   run-one-agent:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      SYNA_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
-      SYNA_LLM_MODEL: gemini-helium
-      SYNA_LLM_TIMEOUT_SECONDS: "240"
-      SYNA_LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,6 +42,10 @@ jobs:
       - name: Run exactly one AI Executive Director agent
         env:
           PILOT_BRIEF: ${{ inputs.brief }}
+          SYNA_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
+          SYNA_LLM_MODEL: gemini-helium
+          SYNA_LLM_TIMEOUT_SECONDS: "240"
+          SYNA_LLM_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python agents/live_runtime.py \
             --agent-id ai-executive-director \
