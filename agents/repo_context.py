@@ -80,16 +80,14 @@ def build_repository_context(root: Path, max_chars: int = 22000) -> dict:
         ),
     }
     encoded = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
-    if len(encoded) > max_chars:
-        # Keep the structured registry and trim prose-heavy source excerpts first.
-        for key in list(files):
-            if len(encoded) <= max_chars:
-                break
-            files[key] = files[key][: max(500, len(files[key]) // 2)]
-            snapshot["safe_file_contents"] = files
-            encoded = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
-    if len(encoded) > max_chars:
-        raise ValueError("Repository context exceeds the configured safe size limit.")
+    while len(encoded) > max_chars:
+        candidates = [(len(value), key) for key, value in files.items() if len(value) > 200]
+        if not candidates:
+            raise ValueError("Repository context exceeds the configured safe size limit.")
+        _, largest_key = max(candidates)
+        files[largest_key] = files[largest_key][: max(200, len(files[largest_key]) // 2)]
+        snapshot["safe_file_contents"] = files
+        encoded = json.dumps(snapshot, ensure_ascii=False, separators=(",", ":"))
     return {
         "snapshot": snapshot,
         "character_count": len(encoded),
