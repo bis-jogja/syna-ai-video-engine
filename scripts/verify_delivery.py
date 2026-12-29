@@ -41,7 +41,7 @@ def verify_delivery(output_dir: Path) -> dict:
     jpeg_ok = False
     if contact_sheet.is_file():
         try:
-            jpeg_ok = contact_sheet.read_bytes()[:3] == b"\\xff\\xd8\\xff"
+            jpeg_ok = contact_sheet.read_bytes()[:3] == b"\xff\xd8\xff"
         except OSError:
             jpeg_ok = False
     check("contact_sheet_is_jpeg", jpeg_ok, "Contact sheet has JPEG file signature.")
@@ -105,8 +105,8 @@ def verify_delivery(output_dir: Path) -> dict:
         "checks": checks,
         "failed_checks": errors,
     }
-    (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\\n", encoding="utf-8")
-    (output_dir / "qc_report.json").write_text(json.dumps(qc, indent=2) + "\\n", encoding="utf-8")
+    (output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    (output_dir / "qc_report.json").write_text(json.dumps(qc, indent=2) + "\n", encoding="utf-8")
     log_lines = [
         "SYNA technical render log",
         f"Video: {VIDEO_NAME}",
@@ -120,7 +120,7 @@ def verify_delivery(output_dir: Path) -> dict:
         "Failed checks:",
         *(errors or ["none"]),
     ]
-    (output_dir / "render_log.txt").write_text("\\n".join(log_lines) + "\\n", encoding="utf-8")
+    (output_dir / "render_log.txt").write_text("\n".join(log_lines) + "\n", encoding="utf-8")
     if errors:
         raise ValueError("Delivery verification failed: " + ", ".join(errors))
     return qc
