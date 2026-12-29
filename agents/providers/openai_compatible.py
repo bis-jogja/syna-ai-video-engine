@@ -31,7 +31,7 @@ class ProviderConfig:
     base_url: str
     model: str
     api_key: str | None = None
-    timeout_seconds: int = 90
+    timeout_seconds: int = 240
 
     @classmethod
     def from_env(cls) -> "ProviderConfig":
@@ -44,7 +44,17 @@ class ProviderConfig:
             )
         if not base_url.startswith(("http://", "https://")):
             raise ProviderNotConfigured("SYNA_LLM_BASE_URL must use HTTP or HTTPS.")
-        return cls(base_url=base_url, model=model, api_key=api_key)
+        raw_timeout = os.getenv("SYNA_LLM_TIMEOUT_SECONDS", "240").strip()
+        try:
+            timeout_seconds = int(raw_timeout)
+        except ValueError:
+            raise ProviderNotConfigured("SYNA_LLM_TIMEOUT_SECONDS must be an integer.") from None
+        if not 30 <= timeout_seconds <= 300:
+            raise ProviderNotConfigured("SYNA_LLM_TIMEOUT_SECONDS must be between 30 and 300.")
+        return cls(
+            base_url=base_url, model=model, api_key=api_key,
+            timeout_seconds=timeout_seconds,
+        )
 
 
 class OpenAICompatibleProvider:
