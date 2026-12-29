@@ -108,9 +108,9 @@ def run_one(agent_id: str, brief: str, output_path: Path) -> dict:
             "no secret access, no external publishing. Human approval remains mandatory."
         )
         user_message = (
-            "USER BRIEF:\\n" + brief
-            + "\\n\\nREAD-ONLY REPOSITORY SNAPSHOT (JSON):\\n" + context_json
-            + "\\n\\nProduce an evidence-based technical audit and prioritized implementation roadmap."
+            "USER BRIEF:\n" + brief
+            + "\n\nREAD-ONLY REPOSITORY SNAPSHOT (JSON):\n" + context_json
+            + "\n\nProduce an evidence-based technical audit and prioritized implementation roadmap."
         )
         response = OpenAICompatibleProvider(config).chat(
             system=system,
