@@ -1,35 +1,48 @@
 # SYNA Model Provider Bridge
 
-SYNA uses the Gemini API through Google AI Studio's OpenAI-compatible endpoint.
+SYNA uses the Gemini API through Google's OpenAI-compatible Chat Completions endpoint.
 
-## Rp0 provider profile
+## Rp0 provider profile: Gemini Helium
 
 - Base URL: `https://generativelanguage.googleapis.com/v1beta/openai`
-- Model candidate: `gemini-3.8-flash`
-- API key: create a key in Google AI Studio and store it only as a secret.
+- Model: `gemini-helium`
+- Google AI Studio plan: keep the project on **Free tier**.
+- GitHub repository secret: `GEMINI_API_KEY`
 
-Google lists Gemini 3.8 Flash as available on the Free Tier for standard text input/output. Free-tier rate limits are account/project-specific and shown in AI Studio. Do not enable billing or select paid-only models/features. Google Search grounding is not available on the Free Tier for this model family.
+Google's current Gemini API documentation lists Gemini Helium Standard input and output as free of charge on the Free Tier. Rate limits still apply and are project/model-specific. Check the project's active limits in AI Studio before increasing agent concurrency.
 
 Official references:
-- Pricing: https://ai.google.dev/gemini-api/docs/pricing
 - OpenAI compatibility: https://ai.google.dev/gemini-api/docs/openai
+- Models: https://ai.google.dev/gemini-api/docs/models
+- Pricing: https://ai.google.dev/gemini-api/docs/pricing
 - Rate limits: https://ai.google.dev/gemini-api/docs/rate-limits
 - API keys: https://aistudio.google.com/apikey
 
-## Environment
+## GitHub Actions setup
 
-Set these on the machine that runs the agent runtime, never in Git:
+Add one repository secret:
+
+- Name: `GEMINI_API_KEY`
+- Value: the API key copied from Google AI Studio
+
+Do not put the key in source files, workflow YAML, issue comments, logs, or chat.
+
+After the secret is saved, open **Actions → SYNA Gemini Helium Smoke Test → Run workflow**. This manually runs one small text request and reports success/failure without displaying the key.
+
+## Runtime environment
+
+The GitHub Actions workflow maps the repository secret to the provider adapter's environment:
+
 - `SYNA_LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`
-- `SYNA_LLM_MODEL=gemini-3.8-flash`
-- `SYNA_LLM_API_KEY`: Google AI Studio API key stored as a secret/environment variable.
+- `SYNA_LLM_MODEL=gemini-helium`
+- `SYNA_LLM_API_KEY` is populated from `secrets.GEMINI_API_KEY`
 
-## Safety rules
+## Free-tier safety rules
 
-- Keep the Google project on Free Tier. Do not link Cloud Billing or add prepaid credits.
-- Use only model IDs explicitly marked Free Tier in the pricing table and visible in the user's AI Studio project.
-- Do not enable paid-only grounding, image generation, or other metered tools.
-- No fallback to another model/provider is configured.
-- CI does not call a model except when the manual provider smoke-test workflow is deliberately dispatched.
-- The adapter must pass a live smoke test before agent activation.
-- Never commit API keys, print them in logs, or paste them into chat.
-- Free-tier prompts/responses may be used by Google to improve products; do not send confidential or sensitive material.
+- Keep the Google AI Studio project on Free Tier. Do not link Cloud Billing or add prepaid credits.
+- Use the Standard Gemini Helium endpoint only. Do not select Priority, Batch, paid-only models, Google Search grounding, or Google Maps grounding.
+- Do not add an automatic paid fallback.
+- Start with a single smoke-test request. Do not dispatch all 35 agents concurrently.
+- Free-tier rate limits are enforced per project and can be exceeded even when the API key itself is valid.
+- Google states that Free Tier prompts and responses may be used to improve its products. Do not send confidential or sensitive information through this profile.
+- Never commit, print, or paste API keys into chat.
