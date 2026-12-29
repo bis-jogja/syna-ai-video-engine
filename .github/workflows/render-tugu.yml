@@ -59,6 +59,10 @@ jobs:
           name: SYNA-Cinematic-Production
           path: |
             renders/SYNA-Tugu-Full-Stack-15s.mp4
+            renders/metadata.json
+            renders/render_log.txt
+            renders/qc_report.json
+            renders/contact_sheet.jpg
             renders/pipeline_manifest.json
             renders/ffprobe.json
             renders/stage-success.txt
