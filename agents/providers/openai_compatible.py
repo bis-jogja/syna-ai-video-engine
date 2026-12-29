@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -32,6 +33,7 @@ class ProviderConfig:
     model: str
     api_key: str | None = None
     timeout_seconds: int = 240
+    max_attempts: int = 3
 
     @classmethod
     def from_env(cls) -> "ProviderConfig":
@@ -84,23 +86,35 @@ class OpenAICompatibleProvider:
             headers=headers,
             method="POST",
         )
-        try:
-            with urllib.request.urlopen(
-                request, timeout=self.config.timeout_seconds
-            ) as response:
-                data = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as exc:
-            raise ProviderRequestError(
-                f"Provider returned HTTP {exc.code}; response body suppressed."
-            ) from None
-        except urllib.error.URLError as exc:
-            raise ProviderRequestError(
-                f"Provider connection failed: {exc.reason}"
-            ) from None
-        except (TimeoutError, json.JSONDecodeError) as exc:
-            raise ProviderRequestError(
-                f"Provider response failed: {type(exc).__name__}"
-            ) from None
+        retryable_statuses = {429, 500, 502, 503, 504}
+        for attempt in range(self.config.max_attempts):
+            try:
+                with urllib.request.urlopen(
+                    request, timeout=self.config.timeout_seconds
+                ) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                status = exc.code
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                exc.close()
+                if status not in retryable_statuses or attempt + 1 >= self.config.max_attempts:
+                    raise ProviderRequestError(
+                        f"Provider returned HTTP {status}; response body suppressed."
+                    ) from None
+                try:
+                    delay = min(max(float(retry_after), 0.0), 10.0) if retry_after else 2 ** (attempt + 1)
+                except ValueError:
+                    delay = 2 ** (attempt + 1)
+                time.sleep(delay)
+            except urllib.error.URLError as exc:
+                raise ProviderRequestError(
+                    f"Provider connection failed: {exc.reason}"
+                ) from None
+            except (TimeoutError, json.JSONDecodeError) as exc:
+                raise ProviderRequestError(
+                    f"Provider response failed: {type(exc).__name__}"
+                ) from None
 
         try:
             content = data["choices"][0]["message"]["content"]
