@@ -1,10 +1,23 @@
 name: SYNA Cinematic Production Render
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/render-tugu.yml"
+      - "scripts/run_render_smoke.sh"
+      - "scripts/run_full_pipeline.sh"
+      - "scripts/create_tugu_scene.py"
+      - "scripts/blender_render.py"
+      - "scripts/verify_delivery.py"
+      - "video-project/index.html"
+      - "src/remotion/index.jsx"
+      - "package.json"
   workflow_dispatch:
     inputs:
       mode:
-        description: "smoke = quick environment proof; production = full 15-second 1080p export"
+        description: "smoke = render proof only; production = smoke gate plus full 15-second 1080p export"
         required: true
         type: choice
         default: smoke
@@ -21,7 +34,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render:
+  smoke:
+    name: Blender and FFmpeg smoke gate
+    if: github.event_name == 'push' || inputs.mode == 'smoke' || inputs.mode == 'production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install smoke-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation libegl1 libgl1-mesa-dri
+          blender --version
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+          espeak-ng --voices=id
+
+      - name: Validate shell syntax
+        run: |
+          bash -n scripts/run_full_pipeline.sh
+          bash -n scripts/run_render_smoke.sh
+
+      - name: Render one representative frame and verify MP4
+        run: bash scripts/run_render_smoke.sh
+
+      - name: Upload smoke proof and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYNA-Render-Smoke
+          path: renders/smoke/
+          if-no-files-found: warn
+          retention-days: 7
+
+  production:
+    name: Full 15-second 1080p production render
+    needs: smoke
+    if: needs.smoke.result == 'success' && (github.event_name == 'push' || inputs.mode == 'production')
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -32,7 +82,7 @@ jobs:
         with:
           node-version: 24
 
-      - name: Install system render dependencies
+      - name: Install production render dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg espeak-ng fonts-liberation python3-venv python3-dev libegl1 libgl1-mesa-dri
@@ -46,13 +96,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node scripts/stack_smoke.mjs
-          bash -n scripts/run_full_pipeline.sh && bash -n scripts/run_render_smoke.sh
 
       - name: Prepare HyperFrames browser
         run: npx hyperframes browser ensure
 
       - name: Install CPU-only Whisper transcription
-        if: inputs.mode == 'production'
         run: |
           python3 -m venv --system-site-packages .venv-whisper
           .venv-whisper/bin/pip install --upgrade pip
@@ -60,25 +108,11 @@ jobs:
           .venv-whisper/bin/pip install --no-deps openai-whisper
           .venv-whisper/bin/pip install numba tiktoken more-itertools tqdm numpy
 
-      - name: Run bounded render smoke test
-        if: inputs.mode == 'smoke'
-        run: bash scripts/run_render_smoke.sh
-
-      - name: Run sequential 15-second 1080p production pipeline
-        if: inputs.mode == 'production'
+      - name: Run sequential production pipeline
         run: bash scripts/run_full_pipeline.sh
 
-      - name: Upload smoke proof
-        if: always() && inputs.mode == 'smoke'
-        uses: actions/upload-artifact@v4
-        with:
-          name: SYNA-Render-Smoke
-          path: renders/smoke/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Upload production master and evidence
-        if: always() && inputs.mode == 'production'
+      - name: Upload production master and diagnostics
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: SYNA-Cinematic-Production
