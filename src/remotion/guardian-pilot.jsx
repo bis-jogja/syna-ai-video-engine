@@ -11,7 +11,7 @@ const Scene=()=>{
  const eye=interpolate(t,[13.2,14.4,15.5],[0,.95,1],clamp);
  const glow=interpolate(t,[0,3,10,12,16,20],[.25,.35,.2,.7,.95,.2],clamp);
  const title= t<3?"JANGAN SENTUH":t<6?"GERBANG ITU!":t<11?"SIMBOLNYA MENYALA":t<16?"ADA SESUATU...":"TERNYATA ADA PENUNGGUNYA";
- const sub=t<3?"SEBUAH PERINGATAN TERLAMBAT":t<6?"DAN DIA BARU SAJA BANGUN":t<11?"SEGEL KUNO MULAI RETAK":t<16?"SATU MATA TERBUKA":""CUMA PINTU, KATANYA..."";
+ const sub=t<3?"SEBUAH PERINGATAN TERLAMBAT":t<6?"DAN DIA BARU SAJA BANGUN":t<11?"SEGEL KUNO MULAI RETAK":t<16?"SATU MATA TERBUKA":"“CUMA PINTU, KATANYA...”";
  const fade=interpolate(t,[0,.5,19,20],[0,1,1,0],clamp);
  const brand=interpolate(t,[17.8,18.5,20],[0,1,1],clamp);
  return <div style={{width:W,height:H,overflow:"hidden",position:"relative",background:"radial-gradient(ellipse at 50% 42%,#172b50 0%,#071020 48%,#02050d 100%)",fontFamily:"Arial,sans-serif",color:"#f2f7ff"}}>
