@@ -43,10 +43,13 @@ jobs:
           python -m pip install -r requirements-svd.txt
 
       - name: Generate SVD-XT clip
+        env:
+          SVD_IMAGE_URL: ${{ inputs.image_url }}
+          SVD_SEED: ${{ inputs.seed }}
         run: |
           python video/svd_xt_infer.py \
-            --image-url "${{ inputs.image_url }}" \
-            --seed "${{ inputs.seed }}" \
+            --image-url "$SVD_IMAGE_URL" \
+            --seed "$SVD_SEED" \
             --output artifacts/svd-xt-output.mp4
 
       - name: Upload generated clip
