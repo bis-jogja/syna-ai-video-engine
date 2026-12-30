@@ -51,13 +51,13 @@ The HyperFrames composition is generated under `video-project/`. Keep reusable S
 
 ## GitHub Actions run modes
 
-When render code is merged to `main`, GitHub Actions automatically runs a **smoke gate** and starts the full **production** render only if that gate passes. For a manual run, open **Actions → SYNA Cinematic Production Render → Run workflow**.
+When render code is merged to `main`, GitHub Actions automatically runs the short **smoke gate only**. The full render is deliberately manual so normal code changes do not start a long CPU job. Open **Actions → SYNA Cinematic Production Render → Run workflow** when you are ready to render.
 
-1. Choose **smoke** for a short environment check. It builds the Tugu scene, renders one reduced-resolution frame, creates a short Indonesian voice track, encodes an H.264/AAC MP4, and checks the output. The smoke artifact is proof of the render path, not a finished video.
-2. Choose **production** to run the smoke gate first and then create the 15-second 1080p master, Whisper subtitles, HyperFrames composition, Remotion finishing, FFmpeg audio mux, contact sheet, and technical QC report.
-3. Download `SYNA-Tugu-Full-Stack-15s.mp4` from the production artifact on the completed Actions run.
+1. Choose **smoke** for a short environment check. It builds the Tugu scene, renders one reduced-resolution frame, creates a short Indonesian voice track, encodes an H.264/AAC MP4, and checks the output. This is a render-path proof, not a finished video.
+2. Choose **production** to run the smoke gate first and then create the 15-second 1080p master, Whisper subtitles, HyperFrames + GSAP overlay, Remotion finishing, FFmpeg audio mux, contact sheet, stage logs, and technical QC report.
+3. Download `SYNA-Tugu-Full-Stack-15s.mp4` and the supporting evidence from the production artifact on the completed Actions run.
 
-The workflow is serialized and uses a CPU-only GitHub-hosted runner. Actual duration and availability depend on GitHub Actions limits. The workflow does not enable billing, use paid services, or publish to social platforms.
+The workflow is serialized and uses a CPU-only GitHub-hosted runner. Actual duration depends on scene complexity and GitHub Actions limits. It does not enable billing, use paid services, or publish to social platforms.
 
 ## Current verification status
 
