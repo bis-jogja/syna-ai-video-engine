@@ -1,0 +1,8 @@
+# Install a CUDA-enabled PyTorch build separately for the target GPU/runtime:
+# https://pytorch.org/get-started/locally/
+diffusers>=0.30.0
+transformers>=4.41.0
+accelerate>=0.31.0
+safetensors>=0.4.3
+Pillow>=10.3.0
+imageio[ffmpeg]>=2.34.0
