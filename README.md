@@ -49,9 +49,19 @@ The Docker image provides Node.js 24, FFmpeg, FFprobe (provided by the FFmpeg pa
 
 The HyperFrames composition is generated under `video-project/`. Keep reusable SYNA scenes, components, and templates there or in a separate source directory that is copied into the composition.
 
-## Status
+## GitHub Actions run modes
 
-Repository scaffold committed. Dependency installation, browser preparation, and an end-to-end MP4 render have not yet been executed in a cloud runtime.
+Open **Actions → SYNA Cinematic Production Render → Run workflow**.
+
+1. Run **smoke** first. It builds the Tugu scene, renders one reduced-resolution frame, creates a short Indonesian voice track, encodes an H.264/AAC MP4, and checks the output. The smoke artifact is an environment proof, not a finished video.
+2. After smoke passes, run **production**. It creates the 15-second 1080p master, Whisper subtitles, HyperFrames composition, Remotion finishing, FFmpeg audio mux, contact sheet, and technical QC report.
+3. Download the artifact from the completed Actions run. The production video is `SYNA-Tugu-Full-Stack-15s.mp4`.
+
+The workflow is manual-only. Smoke is the default to avoid accidentally starting a long render. Production runs serially and uses a CPU-only GitHub-hosted runner; actual duration and availability depend on GitHub Actions limits. Do not enable billing or paid services to make a run pass.
+
+## Current verification status
+
+Repository tests and the single-agent pilot have passed in earlier runs. The full render had not yet completed end-to-end; previous attempts were cancelled while Blender began rendering its first animation frame. The workflow now has a separate smoke mode, lower CPU render sampling for production, and diagnostic artifact upload even when a render step fails. A successful smoke run proves the renderer environment and one-frame path only. A successful production run plus a clean technical QC report is required before treating the final export as ready. Visual approval remains a human step.
 
 ## Publishing policy
 
