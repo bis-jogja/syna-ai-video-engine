@@ -18,8 +18,8 @@
 
 ## Current production run
 
-- GitHub Actions run: [SYNA Cinematic Production Render #52668203402](https://github.com/bis-jogya/syna-ai-video-engine/actions/runs/52668203402).
-- Smoke artifact: [SYNA-Render-Smoke](https://github.com/bis-jogya/syna-ai-video-engine/actions/runs/52668203402/artifacts/18204994532).
+- GitHub Actions run: [SYNA Cinematic Production Render #52668203402](https://github.com/bis-jogja/syna-ai-video-engine/actions/runs/52668203402).
+- Smoke artifact: [SYNA-Render-Smoke](https://github.com/bis-jogja/syna-ai-video-engine/actions/runs/52668203402/artifacts/18204994532).
 - Full 15-second 1080p production export: pending final run and QC confirmation.
 
 ## Not yet production-ready
