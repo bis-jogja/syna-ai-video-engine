@@ -6,17 +6,16 @@ RENDER_DIR="renders"
 LOG_DIR="$RENDER_DIR/logs"
 mkdir -p "$RENDER_DIR" "$LOG_DIR" assets public video-project/assets transcripts
 
-SOURCE_VIDEO="$SOURCE_DIR/renders/blender-tugu.mp4"
+SOURCE_BLEND="$SOURCE_DIR/renders/tugu.blend"
 SOURCE_AUDIO="$SOURCE_DIR/assets/narration.wav"
-if [[ ! -s "$SOURCE_VIDEO" || ! -s "$SOURCE_AUDIO" ]]; then
-  echo "SOURCE_ARTIFACT_INCOMPLETE: expected Blender master and narration in $SOURCE_DIR" >&2
-  find "$SOURCE_DIR" -maxdepth 4 -type f -printf '%P (%s bytes)\n' >&2 || true
+if [[ ! -s "$SOURCE_BLEND" || ! -s "$SOURCE_AUDIO" ]]; then
+  echo "SOURCE_ARTIFACT_INCOMPLETE: expected Blender scene and narration in $SOURCE_DIR" >&2
+  find "$SOURCE_DIR" -maxdepth 4 -type f -printf '%P (%s bytes)\\n' >&2 || true
   exit 2
 fi
 
-cp "$SOURCE_VIDEO" "$RENDER_DIR/blender-tugu.mp4"
+cp "$SOURCE_BLEND" "$RENDER_DIR/tugu.blend"
 cp "$SOURCE_AUDIO" assets/narration.wav
-cp "$SOURCE_VIDEO" video-project/assets/blender-tugu.mp4
 
 # Human-corrected captions are based on the exact Indonesian narration script.
 # Whisper's draft was rejected because it mistranscribed several Indonesian words.
@@ -56,7 +55,7 @@ run_logged() {
   CURRENT_LOG="$LOG_DIR/${name}.log"
   echo "STAGE_START: $name"
   set +e
-  "$@" 2>&1 | tee "$CURRENT_LOG" | grep --line-buffered -Ei 'hyperframes|remotion|ffmpeg|ffprobe|Output #|frame=|DELIVERY_QC|ERROR:|Error:|Traceback|FAILED|Warning'
+  "$@" 2>&1 | tee "$CURRENT_LOG" | awk '/hyperframes|remotion|ffmpeg|ffprobe|Output #|frame=|DELIVERY_QC|ERROR:|Error:|Traceback|FAILED|Warning/ { print; fflush() }'
   local -a status=( "${PIPESTATUS[@]}" )
   set -e
   if (( ${status[0]:-1} != 0 || ${status[1]:-1} != 0 )); then
@@ -66,6 +65,14 @@ run_logged() {
   fi
   echo "STAGE_COMPLETE: $name"
 }
+
+
+run_logged "blender-clean-animation" blender --background --python scripts/blender_render.py -- \
+  --input "$RENDER_DIR/tugu.blend" --output "$RENDER_DIR/blender-tugu.mp4" \
+  --animation --samples 16 --resolution 100 --strip-text-objects
+test -s "$RENDER_DIR/blender-tugu.mp4"
+cp "$RENDER_DIR/blender-tugu.mp4" video-project/assets/blender-tugu.mp4
+
 
 run_logged "hyperframes-lint" npx hyperframes lint video-project
 run_logged "hyperframes-render" npx hyperframes render -c video-project/index.html -o "$RENDER_DIR/hyperframes.mp4" --fps 24 --quality high
