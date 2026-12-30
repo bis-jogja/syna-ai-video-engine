@@ -40,9 +40,6 @@ def run_inference(image_path: Path, output_path: Path, seed: int = 42,
                   num_frames: int = 25, decode_chunk_size: int = 4) -> Path:
     try:
         import torch
-        from PIL import Image
-        from diffusers import StableVideoDiffusionPipeline
-        from diffusers.utils import export_to_video
     except ImportError as exc:
         raise RuntimeError(
             "Missing SVD dependencies. Install requirements-svd.txt in a CUDA-enabled environment."
@@ -53,17 +50,26 @@ def run_inference(image_path: Path, output_path: Path, seed: int = 42,
             "SVD-XT inference requires a CUDA GPU. GitHub-hosted standard runners and Android-only "
             "devices are not supported. No CPU fallback or paid service will be used."
         )
+
+    try:
+        from PIL import Image
+        from diffusers import StableVideoDiffusionPipeline
+        from diffusers.utils import export_to_video
+    except ImportError as exc:
+        raise RuntimeError(
+            "Missing SVD dependencies. Install requirements-svd.txt in a CUDA-enabled environment."
+        ) from exc
     if not image_path.is_file():
         raise FileNotFoundError(f"Input image not found: {image_path}")
 
     image = Image.open(image_path).convert("RGB")
     # The model's released XT checkpoint is trained for 576x1024 frames (width x height).
-    image = image.resize((576, 1024), Image.Resampling.LANCZOS)
+    image = image.resize((1024, 576), Image.Resampling.LANCZOS)
 
     pipe = StableVideoDiffusionPipeline.from_pretrained(
         MODEL_ID,
         torch_dtype=torch.float16,
-        variant=" fp16".strip(),
+        variant="fp16",
         use_safetensors=True,
     )
     pipe.enable_model_cpu_offload()
