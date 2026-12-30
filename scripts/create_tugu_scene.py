@@ -132,14 +132,8 @@ def main():
     bpy.ops.object.light_add(type="AREA",location=(1,-5,18)); keylight=bpy.context.object; keylight.data.energy=2400; keylight.data.shape="DISK"; keylight.data.size=18
     bpy.ops.object.light_add(type="AREA",location=(-12,8,10)); fill=bpy.context.object; fill.data.energy=1700; fill.data.color=(.05,.35,1); fill.data.size=14
     bpy.ops.object.light_add(type="AREA",location=(9,5,8)); rim=bpy.context.object; rim.data.energy=1300; rim.data.color=(1,.25,.06); rim.data.size=10
-    # Text plates in scene
-    def txt(body,loc,size,material):
-        c=bpy.data.curves.new("HUD typography","FONT"); c.body=body; c.size=size; c.extrude=.002
-        o=bpy.data.objects.new(body,c); bpy.context.collection.objects.link(o); o.location=loc; o.data.materials.append(material)
-        o.rotation_euler=(math.radians(90),0,0); return o
-    txt("YOGYAKARTA  /  CENTRAL JAVA",( -9,-7,7.2),.52,cyan)
-    txt("MISSION 07  //  SEARCH ZONE",( -9,-7,6.4),.34,white)
-    txt("TARGET SIGNAL  :  LOCKED",(4,-7,4.8),.32,gold)
+    # Editorial typography is composited in HyperFrames, not embedded as floating 3D text.
+    # This keeps titles aligned to the safe-area grid and avoids perspective clipping.
     # Render settings
     s=bpy.context.scene; s.frame_start=1; s.frame_end=360; s.render.fps=24
     s.render.resolution_x=1920; s.render.resolution_y=1080; s.render.resolution_percentage=100
