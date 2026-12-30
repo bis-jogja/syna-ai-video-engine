@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-export PYTHONPATH="/tmp/blender-python-modules:${PYTHONPATH:-}"
 export LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p renders assets video-project/assets public transcripts
 : > renders/stage-success.txt
 
 # 1. Build the scene, then render the complete animated camera move with Eevee Next.
 blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
-blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/blender-tugu.mp4 --animation --samples 64 --resolution 100
+blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/blender-tugu.mp4 --animation --samples 16 --resolution 100
 test -s renders/blender-tugu.mp4
 ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json renders/blender-tugu.mp4 > renders/blender-scene-probe.json
 echo "blender-eevee-next-animation:ok" >> renders/stage-success.txt
