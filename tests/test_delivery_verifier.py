@@ -19,7 +19,8 @@ class DeliveryVerifierTests(unittest.TestCase):
         }), encoding="utf-8")
         stages = [
             "blender-eevee-next-animation:ok",
-            "espeak-ng-and-whisper-srt:ok",
+            "espeak-ng-narration:ok",
+            "human-corrected-subtitles:ok",
             "hyperframes-gsap-overlay:ok",
             "remotion-master:ok",
             "ffmpeg-audio-subtitle-encode-and-1080p-qc:ok",

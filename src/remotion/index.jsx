@@ -8,7 +8,6 @@ const SynaFinal=()=> {
  return <div style={{flex:1,background:"#030916",position:"relative",fontFamily:"Arial,sans-serif",overflow:"hidden"}}>
   <OffthreadVideo src={staticFile("hyperframes.mp4")} muted style={{width:"100%",height:"100%",objectFit:"cover"}}/>
   <div style={{position:"absolute",inset:0,background:"linear-gradient(90deg,#02071388,transparent 75%)",opacity:intro}}/>
-  <div style={{position:"absolute",left:112,top:76,color:"#52e5ff",fontSize:28,letterSpacing:9,opacity:intro}}>SYNA ORIGINAL • YOGYAKARTA</div>
   <div style={{position:"absolute",right:112,bottom:88,textAlign:"right",color:"#ffc16a",fontSize:22,letterSpacing:5,opacity:outro}}>BUILT WITH OPEN TOOLS<br/>SYNA AI STUDIO</div>
  </div>
 };

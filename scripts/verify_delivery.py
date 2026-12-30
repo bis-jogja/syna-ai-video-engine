@@ -12,12 +12,12 @@ from pathlib import Path
 VIDEO_NAME = "SYNA-Tugu-Full-Stack-15s.mp4"
 REQUIRED_STAGES = {
     "blender-eevee-next-animation:ok",
-    "espeak-ng-and-whisper-srt:ok",
+    "espeak-ng-narration:ok",
+    "human-corrected-subtitles:ok",
     "hyperframes-gsap-overlay:ok",
     "remotion-master:ok",
     "ffmpeg-audio-subtitle-encode-and-1080p-qc:ok",
 }
-
 
 def verify_delivery(output_dir: Path) -> dict:
     output_dir = Path(output_dir)

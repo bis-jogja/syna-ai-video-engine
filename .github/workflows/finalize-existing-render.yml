@@ -1,0 +1,109 @@
+name: SYNA Corrected Production Master
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/finalize-existing-render.yml"
+      - "scripts/finalize_existing_render.sh"
+      - "scripts/blender_render.py"
+      - "scripts/verify_delivery.py"
+      - "video-project/index.html"
+      - "src/remotion/index.jsx"
+      - "tests/test_delivery_verifier.py"
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful SYNA production run containing renders/tugu.blend and assets/narration.wav"
+        required: true
+        type: string
+        default: "52668203402"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: syna-full-stack-render
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    name: Clean Blender render and corrected 1080p master
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Blender, FFmpeg and subtitle fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg fonts-liberation libegl1 libgl1-mesa-dri
+          blender --version
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Install HyperFrames and Remotion
+        run: |
+          npm install --no-audit --no-fund
+          node scripts/stack_smoke.mjs
+
+      - name: Prepare HyperFrames browser
+        run: npx hyperframes browser ensure
+
+      - name: Download successful source production artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: SYNA-Cinematic-Production
+          path: source-artifact
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.source_run_id || '52668203402' }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check script syntax
+        run: |
+          bash -n scripts/finalize_existing_render.sh
+          bash -n scripts/run_full_pipeline.sh
+
+      - name: Smoke test text-free Blender scene render
+        run: |
+          mkdir -p renders/smoke
+          blender --background --python scripts/blender_render.py -- \
+            --input source-artifact/renders/tugu.blend \
+            --output renders/smoke/clean-frame.png \
+            --frame 180 --samples 8 --resolution 50 --strip-text-objects
+          test -s renders/smoke/clean-frame.png
+
+      - name: Render clean scene, correct captions and build final master
+        run: bash scripts/finalize_existing_render.sh
+
+      - name: Upload corrected production master and QC
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYNA-Corrected-Production-Master
+          path: |
+            renders/SYNA-Tugu-Full-Stack-15s.mp4
+            renders/metadata.json
+            renders/render_log.txt
+            renders/qc_report.json
+            renders/contact_sheet.jpg
+            renders/ffprobe.json
+            renders/pipeline_manifest.json
+            renders/stage-success.txt
+            renders/tugu.blend
+            renders/blender-tugu.mp4
+            renders/hyperframes.mp4
+            renders/remotion-finished.mp4
+            renders/logs/
+            renders/smoke/clean-frame.png
+            assets/narration.wav
+            transcripts/narration.srt
+          if-no-files-found: warn
+          retention-days: 7
