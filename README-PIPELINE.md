@@ -12,7 +12,7 @@ The GitHub Actions workflow `.github/workflows/render-tugu.yml` runs a fixed 15-
 4. **Remotion** applies the final branded overlay and creates the 1080p composition.
 5. **FFmpeg / FFprobe** mux narration and subtitles, encodes the H.264/AAC master, builds a contact sheet, and checks the delivery contract.
 
-The workflow is smoke-gated, serialized, and does not publish to any social platform. The human visual-review flag stays required.
+The workflow is smoke-gated and serialized. Pushes run only the smoke gate; a full render is started explicitly with the production workflow input. Stage logs are saved under `renders/logs/` and uploaded with the production artifact. It does not publish to any social platform. The human visual-review flag stays required.
 
 ## Components present but not yet connected to this production path
 

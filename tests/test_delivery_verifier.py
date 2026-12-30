@@ -20,7 +20,7 @@ class DeliveryVerifierTests(unittest.TestCase):
         stages = [
             "blender-eevee-next-animation:ok",
             "espeak-ng-and-whisper-srt:ok",
-            "hyperframes-threejs-gsap:ok",
+            "hyperframes-gsap-overlay:ok",
             "remotion-master:ok",
             "ffmpeg-audio-subtitle-encode-and-1080p-qc:ok",
         ]

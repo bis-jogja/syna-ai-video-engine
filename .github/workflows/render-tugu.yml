@@ -71,7 +71,7 @@ jobs:
   production:
     name: Full 15-second 1080p production render
     needs: smoke
-    if: needs.smoke.result == 'success' && (github.event_name == 'push' || inputs.mode == 'production')
+    if: needs.smoke.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.mode == 'production'
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -123,6 +123,7 @@ jobs:
             renders/qc_report.json
             renders/contact_sheet.jpg
             renders/pipeline_manifest.json
+            renders/logs/
             renders/ffprobe.json
             renders/stage-success.txt
             renders/blender-scene-probe.json
