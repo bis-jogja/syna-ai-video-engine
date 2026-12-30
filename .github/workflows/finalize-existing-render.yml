@@ -67,7 +67,18 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check script syntax
-        run: bash -n scripts/finalize_existing_render.sh
+        run: |
+          bash -n scripts/finalize_existing_render.sh
+          bash -n scripts/run_full_pipeline.sh
+
+      - name: Smoke test text-free Blender scene render
+        run: |
+          mkdir -p renders/smoke
+          blender --background --python scripts/blender_render.py -- \
+            --input source-artifact/renders/tugu.blend \
+            --output renders/smoke/clean-frame.png \
+            --frame 180 --samples 8 --resolution 50 --strip-text-objects
+          test -s renders/smoke/clean-frame.png
 
       - name: Render clean scene, correct captions and build final master
         run: bash scripts/finalize_existing_render.sh
@@ -91,6 +102,7 @@ jobs:
             renders/hyperframes.mp4
             renders/remotion-finished.mp4
             renders/logs/
+            renders/smoke/clean-frame.png
             assets/narration.wav
             transcripts/narration.srt
           if-no-files-found: warn
