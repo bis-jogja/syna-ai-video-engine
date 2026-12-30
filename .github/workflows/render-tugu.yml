@@ -46,7 +46,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node scripts/stack_smoke.mjs
-          bash -n scripts/run_full_pipeline.sh scripts/run_render_smoke.sh
+          bash -n scripts/run_full_pipeline.sh && bash -n scripts/run_render_smoke.sh
 
       - name: Prepare HyperFrames browser
         run: npx hyperframes browser ensure
