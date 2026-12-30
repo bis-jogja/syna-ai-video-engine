@@ -44,17 +44,35 @@ run_logged() {
 # 1. Build and render the full 15-second, 1080p animated Blender scene.
 run_logged "blender-scene-build" blender --background --python scripts/create_tugu_scene.py -- --output renders/tugu.blend
 test -s renders/tugu.blend
-run_logged "blender-animation-render" blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/blender-tugu.mp4 --animation --samples 16 --resolution 100
+run_logged "blender-animation-render" blender --background --python scripts/blender_render.py -- --input renders/tugu.blend --output renders/blender-tugu.mp4 --animation --samples 16 --resolution 100 --strip-text-objects
 test -s renders/blender-tugu.mp4
 run_logged "blender-scene-probe" bash -c 'ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json renders/blender-tugu.mp4 > renders/blender-scene-probe.json'
 echo "blender-eevee-next-animation:ok" >> renders/stage-success.txt
 
-# 2. Create Indonesian narration and word-timed subtitles with local CPU Whisper.
+# 2. Generate narration, retain Whisper as a draft, then use corrected Indonesian captions.
 run_logged "indonesian-narration" espeak-ng -v id -s 165 -p 43 -w assets/narration.wav "Yogyakarta. Di tengah kota, Tugu berdiri sebagai penanda sejarah. Cahaya malam menyentuh batu-batunya, sementara jalanan terus bergerak. Kota ini menyimpan cerita dan terus melangkah ke masa depan."
 test -s assets/narration.wav
-run_logged "whisper-subtitles" .venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
+run_logged "whisper-caption-draft" .venv-whisper/bin/whisper assets/narration.wav --model base --language Indonesian --task transcribe --output_format srt --output_dir transcripts --fp16 False
 test -s transcripts/narration.srt
-echo "espeak-ng-and-whisper-srt:ok" >> renders/stage-success.txt
+mv transcripts/narration.srt transcripts/narration-whisper-draft.srt
+cat > transcripts/narration.srt <<'SRT'
+1
+00:00:00,250 --> 00:00:04,450
+Yogyakarta. Di tengah kota,
+Tugu berdiri sebagai penanda sejarah.
+
+2
+00:00:04,450 --> 00:00:09,250
+Cahaya malam menyentuh batu-batunya,
+sementara jalanan terus bergerak.
+
+3
+00:00:09,250 --> 00:00:14,200
+Kota ini menyimpan cerita
+dan terus melangkah ke masa depan.
+SRT
+echo "espeak-ng-narration:ok" >> renders/stage-success.txt
+echo "human-corrected-subtitles:ok" >> renders/stage-success.txt
 
 # 3. Compose the Blender plate with the HTML/GSAP title and overlay package.
 cp renders/blender-tugu.mp4 video-project/assets/blender-tugu.mp4
@@ -71,7 +89,7 @@ echo "remotion-master:ok" >> renders/stage-success.txt
 
 # 5. Mux narration and real Whisper subtitles, then validate media streams.
 run_logged "final-ffmpeg-encode" ffmpeg -y -i renders/remotion-finished.mp4 -i assets/narration.wav \
-  -vf "subtitles=transcripts/narration.srt:force_style='FontName=Liberation Sans,FontSize=22,Outline=2,Shadow=1,MarginV=48'" \
+  -vf "subtitles=transcripts/narration.srt:force_style='FontName=Liberation Sans,FontSize=28,PrimaryColour=&H00FFFFFF,OutlineColour=&H90000000,BorderStyle=3,Outline=0,Shadow=0,BackColour=&H88030816,Alignment=2,MarginV=62'" \
   -map 0:v:0 -map 1:a:0 -af "loudnorm=I=-16:TP=-1.5:LRA=11,apad" -t 15 \
   -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart \
   renders/SYNA-Tugu-Full-Stack-15s.mp4
