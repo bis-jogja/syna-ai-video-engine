@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 
 MODEL_ID = "stabilityai/stable-video-diffusion-img2vid-xt"
-ALLOWED_IMAGE_HOSTS = {"huggingface.co", "cdn-lfs.huggingface.co", "images.unsplash.com"}
+ALLOWED_IMAGE_HOSTS = {"huggingface.co", "cdn-lfs.huggingface.co", "cas-bridge.xethub.hf.co", "images.unsplash.com"}
 
 
 def download_image(url: str, destination: Path) -> Path:
@@ -25,6 +25,9 @@ def download_image(url: str, destination: Path) -> Path:
         raise ValueError("Image host is not allowlisted. Use a Hugging Face or Unsplash image URL.")
     request = Request(url, headers={"User-Agent": "SYNA-SVD-XT/1.0"})
     with urlopen(request, timeout=30) as response:
+        final_url = urlparse(response.geturl())
+        if final_url.scheme != "https" or final_url.hostname not in ALLOWED_IMAGE_HOSTS:
+            raise ValueError("Image redirect target is not allowlisted.")
         content_type = response.headers.get("Content-Type", "")
         if not content_type.startswith("image/"):
             raise ValueError("The supplied URL did not return an image.")
