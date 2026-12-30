@@ -1,0 +1,39 @@
+name: SYNA Guardian Gate Anime Pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/remotion/guardian-pilot.jsx"
+      - "scripts/render_guardian_pilot.sh"
+      - ".github/workflows/render-guardian-pilot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: syna-guardian-pilot
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install FFmpeg and Indonesian TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          espeak-ng --voices=id
+      - name: Render anime pilot
+        run: bash scripts/render_guardian_pilot.sh
+      - name: Upload pilot MP4 and QC
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SYNA-Guardian-Gate-Anime-Pilot
+          path: renders/guardian/
+          if-no-files-found: warn
+          retention-days: 7
