@@ -3,6 +3,14 @@ on:
   push:
     paths:
       - "agents/**"
+      - "scripts/**"
+      - "README.md"
+      - "package.json"
+      - ".github/workflows/render-tugu.yml"
+      - "scripts/**"
+      - "README.md"
+      - "package.json"
+      - ".github/workflows/render-tugu.yml"
       - "tests/test_agent_runtime.py"
       - "tests/test_agent_state.py"
       - "tests/test_provider_adapter.py"
