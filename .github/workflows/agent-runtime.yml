@@ -32,6 +32,11 @@ on:
       - "tests/test_live_runtime.py"
       - "tests/test_repo_context.py"
       - "tests/test_delivery_verifier.py"
+      - "tests/test_svd_xt.py"
+      - "video/**"
+      - "requirements-svd.txt"
+      - "docs/SVD-XT.md"
+      - ".github/workflows/svd-xt-inference.yml"
       - ".github/workflows/agent-runtime.yml"
   workflow_dispatch:
 permissions:
