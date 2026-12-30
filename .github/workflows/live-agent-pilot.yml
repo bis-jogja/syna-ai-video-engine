@@ -1,6 +1,10 @@
 name: SYNA Live Agent Pilot
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/live-agent-pilot.yml"
   workflow_dispatch:
     inputs:
       brief:
@@ -41,7 +45,7 @@ jobs:
 
       - name: Run exactly one AI Executive Director agent
         env:
-          PILOT_BRIEF: ${{ inputs.brief }}
+          PILOT_BRIEF: ${{ inputs.brief || 'Buat analisis kesiapan SYNA AI Studio untuk produksi video anime cinematic berkualitas tinggi. Identifikasi hambatan teknis, prioritas perbaikan, dan rencana eksekusi bertahap. Gunakan hanya layanan gratis, jangan mengaktifkan billing, dan jangan menjalankan agen lain.' }}
           SYNA_LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai
           SYNA_LLM_MODEL: gemini-helium
           SYNA_LLM_TIMEOUT_SECONDS: "240"
