@@ -35,6 +35,7 @@ jobs:
           python --version
           command -v nvidia-smi
           nvidia-smi
+          python -c "import torch; assert torch.cuda.is_available(), 'CUDA-enabled PyTorch is required'; print('CUDA:', torch.version.cuda)"
 
       - name: Install optional SVD dependencies
         run: |
