@@ -43,6 +43,11 @@ jobs:
         run: python agents/runtime.py validate
       - name: Test orchestration planner and state store
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validate render shell scripts
+        run: |
+          bash -n scripts/run_full_pipeline.sh
+          bash -n scripts/run_render_smoke.sh
+          bash -n scripts/finalize_existing_render.sh
       - name: Build sample production plan
         run: |
           mkdir -p .tmp
