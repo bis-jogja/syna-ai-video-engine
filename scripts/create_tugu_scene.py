@@ -102,7 +102,7 @@ def main():
         cyl("Street lamp post",(x,-4,2.0),.055,4.0,dark,16)
         cube("Street lamp glow",(x,-4,4.0),(.38,.32,.12),gold,.05)
     # Surrounding city blocks, windows and glowing signs
-    for i in range(24):
+    for i in range(18):
         x=random.choice([-1,1])*random.uniform(8,34); y=random.uniform(-25,28)
         h=random.uniform(5,19); w=random.uniform(3,7); d=random.uniform(3,8)
         b=cube("Yogyakarta night building",(x,y,h/2-.1),(w,d,h),dark,.15)
@@ -116,7 +116,7 @@ def main():
         cube("Stall leg",(x,-5,.7),(.12,.12,1.4),stone)
     # Rain streaks, animated
     rainmat=mat("Rain streaks",(.25,.55,.7),.15,.1,1.3)
-    for i in range(220):
+    for i in range(140):
         x=random.uniform(-28,28); y=random.uniform(-25,25); z=random.uniform(2,30)
         drop=cube("Rain streak",(x,y,z),(.018,.018,random.uniform(.18,.48)),rainmat)
         drop.rotation_euler[0]=.12

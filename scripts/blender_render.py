@@ -25,8 +25,8 @@ def main():
     a=arguments()
     if not os.path.isfile(a.input):
         raise SystemExit("Input .blend file not found: "+a.input)
-    if a.samples<16:
-        raise SystemExit("--samples must be at least 16 for production rendering")
+    if a.samples<1:
+        raise SystemExit("--samples must be at least 1")
     if not 1<=a.resolution<=100:
         raise SystemExit("--resolution must be between 1 and 100")
     out=os.path.abspath(a.output)

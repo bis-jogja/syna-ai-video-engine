@@ -3,6 +3,10 @@ on:
   push:
     paths:
       - "agents/**"
+      - "scripts/**"
+      - "README.md"
+      - "package.json"
+      - ".github/workflows/render-tugu.yml"
       - "tests/test_agent_runtime.py"
       - "tests/test_agent_state.py"
       - "tests/test_provider_adapter.py"
@@ -13,11 +17,16 @@ on:
   pull_request:
     paths:
       - "agents/**"
+      - "scripts/**"
+      - "README.md"
+      - "package.json"
+      - ".github/workflows/render-tugu.yml"
       - "tests/test_agent_runtime.py"
       - "tests/test_agent_state.py"
       - "tests/test_provider_adapter.py"
       - "tests/test_live_runtime.py"
       - "tests/test_repo_context.py"
+      - "tests/test_delivery_verifier.py"
       - ".github/workflows/agent-runtime.yml"
   workflow_dispatch:
 permissions:
