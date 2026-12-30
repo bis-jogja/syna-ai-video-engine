@@ -26,6 +26,7 @@ on:
       - "tests/test_provider_adapter.py"
       - "tests/test_live_runtime.py"
       - "tests/test_repo_context.py"
+      - "tests/test_delivery_verifier.py"
       - ".github/workflows/agent-runtime.yml"
   workflow_dispatch:
 permissions:
