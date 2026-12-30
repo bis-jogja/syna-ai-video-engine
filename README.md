@@ -85,3 +85,8 @@ This adds the n8n deployment configuration only. The service has not been starte
 ## Blender Cycles render worker
 
 A separate headless Blender container is available under the `render` Compose profile. See [docs/BLENDER.md](docs/BLENDER.md) for build and render commands. Put `.blend` scenes in `scenes/`; MP4/PNG outputs are written to `renders/`. The worker uses CPU rendering by default and has not yet been built or tested on a live host.
+
+
+## Stable Video Diffusion XT (SVD-XT)
+
+SYNA includes an optional image-to-video runner for `stabilityai/stable-video-diffusion-img2vid-xt`. See [docs/SVD-XT.md](docs/SVD-XT.md). The inference workflow is manual and requires a self-hosted CUDA GPU runner; it never falls back to paid compute or CPU inference. The code and safety tests are integrated, but generation remains unverified until a GPU run produces an MP4 artifact.
