@@ -10,7 +10,7 @@ SOURCE_BLEND="$SOURCE_DIR/renders/tugu.blend"
 SOURCE_AUDIO="$SOURCE_DIR/assets/narration.wav"
 if [[ ! -s "$SOURCE_BLEND" || ! -s "$SOURCE_AUDIO" ]]; then
   echo "SOURCE_ARTIFACT_INCOMPLETE: expected Blender scene and narration in $SOURCE_DIR" >&2
-  find "$SOURCE_DIR" -maxdepth 4 -type f -printf '%P (%s bytes)\\n' >&2 || true
+  find "$SOURCE_DIR" -maxdepth 4 -type f -printf '%P (%s bytes)\n' >&2 || true
   exit 2
 fi
 
@@ -55,7 +55,7 @@ run_logged() {
   CURRENT_LOG="$LOG_DIR/${name}.log"
   echo "STAGE_START: $name"
   set +e
-  "$@" 2>&1 | tee "$CURRENT_LOG" | awk '/hyperframes|remotion|ffmpeg|ffprobe|Output #|frame=|DELIVERY_QC|ERROR:|Error:|Traceback|FAILED|Warning/ { print; fflush() }'
+  "$@" 2>&1 | tee "$CURRENT_LOG" | awk '/SYNA_STRIPPED_TEXT_OBJECTS|Fra:|Rendering [0-9]+ \/ [0-9]+ samples|Append frame|hyperframes|remotion|ffmpeg|ffprobe|Output #|frame=|DELIVERY_QC|ERROR:|Error:|Traceback|FAILED|Warning/ { print; fflush() }'
   local -a status=( "${PIPESTATUS[@]}" )
   set -e
   if (( ${status[0]:-1} != 0 || ${status[1]:-1} != 0 )); then
@@ -118,9 +118,9 @@ manifest = {
     "visual_status": "requires_human_review",
     "source": {
         "workflow_run_id": 52668203402,
-        "reused_stage": "successful 1080p Blender animation",
+        "scene_source": "previous successful Blender scene; re-rendered with embedded text objects removed",
     },
-    "subtitle_source": "human-corrected from exact Indonesian narration script after rejecting Whisper mistranscription",
+    "subtitle_source": "human-corrected from the exact Indonesian narration script; Whisper draft rejected after Indonesian transcription errors",
     "stages": [line.strip() for line in open("renders/stage-success.txt", encoding="utf-8") if line.strip()],
     "output": {
         "path": path,
